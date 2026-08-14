@@ -1,5 +1,9 @@
 package com.kaori.learnhelper.ui.screen
 
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -322,6 +326,7 @@ private fun SummaryDetailView(
     modifier: Modifier = Modifier
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     var aiAnalysis by remember { mutableStateOf(summary.aiAnalysis) }
     var streamingAnalysis by remember { mutableStateOf("") }
     var isAnalyzing by remember { mutableStateOf(false) }
@@ -330,6 +335,51 @@ private fun SummaryDetailView(
     val dateStr = remember(summary.timestamp) {
         SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(summary.timestamp))
     }
+    val exportFileName = remember(summary.timestamp) {
+        SimpleDateFormat("yyyy-MM-dd_HH-mm", Locale.getDefault()).format(Date(summary.timestamp)) + ".md"
+    }
+
+    val exportMarkdown = remember(summary) {
+        buildString {
+            append("# 刷题记录\n\n")
+            append("- 时间：$dateStr\n")
+            append("- 总计：${summary.totalCount}\n")
+            append("- 正确：${summary.correctCount}\n")
+            append("- 错误：${summary.wrongCount}\n")
+            append("- 正确率：${"%.1f".format(summary.accuracy * 100)}%\n\n")
+            append("## 错题详情 (${summary.wrongDetails.size})\n\n")
+            summary.wrongDetails.forEachIndexed { index, detail ->
+                append("### ${index + 1}. ${detail.question}\n\n")
+                detail.options.entries.sortedBy { it.key }.forEach { (key, value) ->
+                    append("- $key. $value\n")
+                }
+                append("\n**你的答案：** ${detail.userAnswer}\n\n")
+                append("**正确答案：** ${detail.correctAnswer}\n\n")
+                if (!detail.explanation.isNullOrBlank()) {
+                    append("**解析：** ${detail.explanation}\n\n")
+                }
+                append("---\n\n")
+            }
+        }
+    }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/markdown")
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                try {
+                    context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { writer ->
+                        writer.write(exportMarkdown)
+                    } ?: throw Exception("无法创建文件")
+                    Toast.makeText(context, "记录已导出", Toast.LENGTH_SHORT).show()
+                } catch (e: Exception) {
+                    Toast.makeText(context, "导出失败: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
     val accuracyColor = when {
         summary.accuracy >= 0.8f -> Color(0xFF4CAF50)
         summary.accuracy >= 0.6f -> Color(0xFFFF9800)
@@ -498,6 +548,10 @@ private fun SummaryDetailView(
         }
 
         Spacer(Modifier.height(24.dp))
+        OutlinedButton(onClick = { exportLauncher.launch(exportFileName) }, modifier = Modifier.fillMaxWidth()) {
+            Text("导出此记录")
+        }
+        Spacer(Modifier.height(8.dp))
         OutlinedButton(onClick = onDelete, modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
             Text("删除此记录")
