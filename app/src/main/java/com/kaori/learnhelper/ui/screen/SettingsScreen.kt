@@ -94,6 +94,13 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
+            // ==================== Bank Management ====================
+            SectionTitle("题库管理")
+            Button(onClick = onOpenBankManager, modifier = Modifier.fillMaxWidth()) {
+                Text("管理题库 (导入 / 切换 / 导出示例)")
+            }
+
+            SectionDivider()
             // ==================== LLM Configs ====================
             SectionTitle("大模型配置")
 
@@ -304,13 +311,6 @@ fun SettingsScreen(
 
             SectionDivider()
 
-            // ==================== Bank Management ====================
-            SectionTitle("题库管理")
-            Button(onClick = onOpenBankManager, modifier = Modifier.fillMaxWidth()) {
-                Text("管理题库 (导入 / 切换 / 导出示例)")
-            }
-
-            SectionDivider()
 
             // ==================== Data Management ====================
             SectionTitle("数据管理")
