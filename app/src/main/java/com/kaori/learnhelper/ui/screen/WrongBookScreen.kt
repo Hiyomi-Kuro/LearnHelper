@@ -68,6 +68,7 @@ import com.kaori.learnhelper.data.WrongDetail
 import com.kaori.learnhelper.data.db.AppDatabase
 import com.kaori.learnhelper.network.QwenApi
 import com.kaori.learnhelper.ui.theme.LearnHelperTheme
+import com.google.gson.GsonBuilder
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -161,6 +162,27 @@ private fun WrongQuestionsTab(
     onRemoveWrong: (Long) -> Unit,
     modifier: Modifier
 ) {
+    val context = LocalContext.current
+    val gson = remember { GsonBuilder().setPrettyPrinting().create() }
+    var exportingQuestion by remember { mutableStateOf<Question?>(null) }
+
+    val exportQuestionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        val question = exportingQuestion
+        if (uri != null && question != null) {
+            try {
+                context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { writer ->
+                    writer.write(gson.toJson(listOf(question)))
+                } ?: throw Exception("无法创建文件")
+                Toast.makeText(context, "错题已导出", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Toast.makeText(context, "导出失败: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+        }
+        exportingQuestion = null
+    }
+
     if (wrongQuestions.isEmpty()) {
         EmptyState("暂无错题", "答错的题目会自动收录到这里", modifier)
     } else {
@@ -197,6 +219,11 @@ private fun WrongQuestionsTab(
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                                 if (onEditQuestion != null) TextButton(onClick = { onEditQuestion(question) }) { Text("编辑") }
                                 if (onDeleteQuestion != null) TextButton(onClick = { onDeleteQuestion(question) }) { Text("删除") }
+                                TextButton(onClick = {
+                                    exportingQuestion = question
+                                    val safeTag = question.displayTag.ifBlank { "未分类" }.replace(Regex("""[\\/:*?"<>|]"""), "_")
+                                    exportQuestionLauncher.launch("${safeTag}_${question.number}.json")
+                                }) { Text("导出") }
                                 TextButton(onClick = { onOpenAiChat(question) }) { Text("问 AI") }
                                 TextButton(onClick = { onRemoveWrong(question.dbId) }) { Text("移除", color = MaterialTheme.colorScheme.error) }
                             }
