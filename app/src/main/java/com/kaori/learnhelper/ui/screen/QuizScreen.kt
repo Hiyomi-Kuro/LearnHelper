@@ -1,5 +1,10 @@
 package com.kaori.learnhelper.ui.screen
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -171,6 +176,36 @@ fun QuizScreen(
     fun userAnswerStr(): String = selectedOptions.sorted().joinToString("")
 
     fun isCorrectAnswer(): Boolean = userAnswerStr() == question.correctAnswerSet.joinToString("")
+
+    fun openChatGptWithQuestion() {
+        val text = buildString {
+            append("请帮我分析并讲解下面这道错题：\n\n")
+            append("${question.title}\n")
+            append("${question.question}\n\n")
+            question.options.entries.sortedBy { it.key }.forEach { (key, value) ->
+                append("$key. $value\n")
+            }
+            append("\n我的答案：${userAnswerStr()}\n")
+            append("正确答案：${question.correctAnswerSet.joinToString("")}\n")
+            if (!question.explanationText.isNullOrBlank()) {
+                append("\n原始解析：\n${question.explanationText}\n")
+            }
+            if (!customExplanation.isNullOrBlank()) {
+                append("\nAI 解析：\n$customExplanation\n")
+            }
+        }
+
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("LearnHelper 错题", text))
+
+        val intent = context.packageManager.getLaunchIntentForPackage("com.openai.chatgpt")
+        if (intent != null) {
+            context.startActivity(intent)
+            Toast.makeText(context, "错题信息已复制到剪切板", Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(context, "未检测到 ChatGPT 应用，错题信息已复制到剪切板", Toast.LENGTH_LONG).show()
+        }
+    }
 
     fun submitAnswer() {
         if (hasSubmitted || selectedOptions.isEmpty()) return
@@ -528,6 +563,10 @@ fun QuizScreen(
                 Spacer(Modifier.height(16.dp))
                 OutlinedButton(onClick = { onOpenAiChat(question) }, modifier = Modifier.fillMaxWidth()) {
                     Text("问 AI 答疑解惑")
+                }
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(onClick = { openChatGptWithQuestion() }, modifier = Modifier.fillMaxWidth()) {
+                    Text("问 ChatGPT")
                 }
 
             }
