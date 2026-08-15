@@ -101,6 +101,25 @@ fun SettingsScreen(
             }
 
             SectionDivider()
+            // ==================== Data Management ====================
+            SectionTitle("数据管理")
+
+            Text("刷题进度: ${(prefManager.quizProgress + 1).coerceAtMost(totalQuestions)} / $totalQuestions", style = MaterialTheme.typography.bodyMedium)
+            val wrongCount = remember(refreshTrigger) { com.kaori.learnhelper.data.db.AppDatabase.getInstance(context).wrongAnswerDao().getAll().size }
+            Text("错题数量: $wrongCount", style = MaterialTheme.typography.bodyMedium)
+
+            Spacer(Modifier.height(12.dp))
+            OutlinedButton(onClick = { showResetDialog = true }, modifier = Modifier.fillMaxWidth()) { Text("重置刷题进度") }
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(
+                onClick = { showClearWrongDialog = true },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+            ) { Text("清空错题本") }
+
+
+            SectionDivider()
+
             // ==================== LLM Configs ====================
             SectionTitle("大模型配置")
 
@@ -309,26 +328,6 @@ fun SettingsScreen(
                 ) { Text("清空统计") }
             }
 
-            SectionDivider()
-
-
-            // ==================== Data Management ====================
-            SectionTitle("数据管理")
-
-            Text("刷题进度: ${(prefManager.quizProgress + 1).coerceAtMost(totalQuestions)} / $totalQuestions", style = MaterialTheme.typography.bodyMedium)
-            val wrongCount = remember(refreshTrigger) { com.kaori.learnhelper.data.db.AppDatabase.getInstance(context).wrongAnswerDao().getAll().size }
-            Text("错题数量: $wrongCount", style = MaterialTheme.typography.bodyMedium)
-
-            Spacer(Modifier.height(12.dp))
-            OutlinedButton(onClick = { showResetDialog = true }, modifier = Modifier.fillMaxWidth()) { Text("重置刷题进度") }
-            Spacer(Modifier.height(8.dp))
-            OutlinedButton(
-                onClick = { showClearWrongDialog = true },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
-            ) { Text("清空错题本") }
-
-            Spacer(Modifier.height(32.dp))
         }
     }
 
