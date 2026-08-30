@@ -248,7 +248,8 @@ fun QuestionEditScreen(
                         options = options.associate { it.first to it.second.trim() },
                         answer = answer.trim().uppercase(),
                         explanation = explanation.trim().ifBlank { null },
-                        type = type
+                        type = type,
+                        dbId = question?.dbId ?: 0L
                     )
                     onSave(q)
                 },

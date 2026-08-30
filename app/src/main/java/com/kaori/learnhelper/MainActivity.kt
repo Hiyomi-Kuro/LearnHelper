@@ -1,8 +1,14 @@
 package com.kaori.learnhelper
 
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,7 +23,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -78,7 +86,9 @@ fun LearnHelperApp() {
 
     var activeBankId by rememberSaveable { mutableStateOf(bankManager.activeBankId) }
     var questions by remember { mutableStateOf(bankManager.loadActiveQuestions()) }
+    var allQuestions by remember { mutableStateOf(bankManager.loadAllQuestions()) }
     var banks by remember { mutableStateOf(bankManager.getBanks()) }
+    var externalSyncRevision by remember { mutableIntStateOf(0) }
 
     var currentTab by rememberSaveable { mutableStateOf(AppTab.QUIZ) }
 
@@ -90,6 +100,9 @@ fun LearnHelperApp() {
     var showQuizResult by rememberSaveable { mutableStateOf(false) }
     var quizResult by remember { mutableStateOf<QuizResult?>(null) }
     var showBankManager by rememberSaveable { mutableStateOf(false) }
+    var showStorageAccessDialog by rememberSaveable {
+        mutableStateOf(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !bankManager.hasSharedStorageAccess())
+    }
 
     // Edit / Delete state
     var showEditScreen by rememberSaveable { mutableStateOf(false) }
@@ -104,7 +117,49 @@ fun LearnHelperApp() {
 
     fun reloadQuestions() {
         questions = bankManager.loadQuestions(activeBankId)
+        allQuestions = bankManager.loadAllQuestions()
         banks = bankManager.getBanks()
+    }
+
+    val storageAccessLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        if (bankManager.hasSharedStorageAccess()) {
+            showStorageAccessDialog = false
+            bankManager.startExternalSync()
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            showStorageAccessDialog = true
+        }
+    }
+
+    fun requestSharedStorageAccess() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            bankManager.startExternalSync()
+            return
+        }
+        showStorageAccessDialog = false
+        val appSettingsIntent = Intent(
+            Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+            Uri.parse("package:${context.packageName}")
+        )
+        runCatching { storageAccessLauncher.launch(appSettingsIntent) }
+            .onFailure {
+                storageAccessLauncher.launch(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+            }
+    }
+
+    DisposableEffect(bankManager) {
+        val removeSyncListener = bankManager.addExternalSyncListener {
+            allQuestions = bankManager.loadAllQuestions()
+            questions = bankManager.loadQuestions(activeBankId)
+            banks = bankManager.getBanks()
+            externalSyncRevision++
+        }
+        bankManager.startExternalSync()
+        onDispose {
+            removeSyncListener()
+            bankManager.stopExternalSync()
+        }
     }
 
     val openAiChat: (Question) -> Unit = { question ->
@@ -118,6 +173,7 @@ fun LearnHelperApp() {
             bankManager.activeBankId = bankId
         }
         questions = bankManager.loadQuestions(bankId)
+        allQuestions = bankManager.loadAllQuestions()
         banks = bankManager.getBanks()
     }
 
@@ -178,7 +234,7 @@ fun LearnHelperApp() {
 
                 Box(modifier = Modifier.fillMaxSize().tabVisibility(currentTab == AppTab.SUMMARY)) {
                     SummaryScreen(
-                        allQuestions = questions,
+                        allQuestions = allQuestions,
                         prefManager = prefManager,
                         chatStorage = chatStorage,
                         summaryManager = summaryManager,
@@ -243,6 +299,7 @@ fun LearnHelperApp() {
             Surface(modifier = Modifier.fillMaxSize()) {
                 BankManagerScreen(
                     bankManager = bankManager,
+                    externalSyncRevision = externalSyncRevision,
                     onBack = {
                         showBankManager = false
                         reloadQuestions()
@@ -300,7 +357,7 @@ fun LearnHelperApp() {
 
         // AI chat overlay (on top of everything)
         if (showAiChat && aiChatQuestionDbId != 0L) {
-            val question = questions.find { it.dbId == aiChatQuestionDbId }
+            val question = allQuestions.find { it.dbId == aiChatQuestionDbId }
             if (question != null) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     AiChatScreen(
@@ -313,6 +370,29 @@ fun LearnHelperApp() {
                 }
             }
         }
+    }
+
+    if (
+        showStorageAccessDialog &&
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+        !bankManager.hasSharedStorageAccess()
+    ) {
+        AlertDialog(
+            onDismissRequest = { showStorageAccessDialog = false },
+            title = { Text("允许共享题库目录") },
+            text = {
+                Text(
+                    "为了让内置题库、导入题库以及其他应用放入 ${BankManager.SHARED_DIRECTORY_PATH} 的 JSON " +
+                        "实时双向同步，Android 需要允许 LearnHelper 访问所有文件。应用只会把该权限用于共享题库目录。"
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { requestSharedStorageAccess() }) { Text("去授权") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showStorageAccessDialog = false }) { Text("暂不") }
+            }
+        )
     }
 
     // Delete confirmation dialog with related data info

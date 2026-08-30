@@ -141,8 +141,14 @@ interface QuestionBankDao {
     @Query("SELECT * FROM question_banks ORDER BY isBuiltin DESC, name")
     fun getAll(): List<QuestionBankEntity>
 
+    @Query("SELECT * FROM question_banks WHERE id = :id LIMIT 1")
+    fun findById(id: String): QuestionBankEntity?
+
     @Insert
     fun insert(bank: QuestionBankEntity)
+
+    @Update
+    fun update(bank: QuestionBankEntity)
 
     @Query("DELETE FROM question_banks WHERE id = :id")
     fun deleteById(id: String)

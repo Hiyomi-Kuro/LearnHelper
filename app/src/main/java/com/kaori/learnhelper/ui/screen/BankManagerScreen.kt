@@ -58,6 +58,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun BankManagerScreen(
     bankManager: BankManager,
+    externalSyncRevision: Int = 0,
     onBack: () -> Unit,
     onBankChanged: (String) -> Unit,
     onOpenBankDetail: (QuestionBank) -> Unit = {}
@@ -67,7 +68,7 @@ fun BankManagerScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     var refreshTrigger by remember { mutableIntStateOf(0) }
-    val banks = remember(refreshTrigger) { bankManager.getBanks() }
+    val banks = remember(refreshTrigger, externalSyncRevision) { bankManager.getBanks() }
     var activeBankId by remember { mutableStateOf(bankManager.activeBankId) }
 
     var showImportNameDialog by remember { mutableStateOf(false) }
