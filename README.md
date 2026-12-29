@@ -31,6 +31,7 @@
 - **AI 智能分析** — 流式生成总体评价、薄弱知识点、错误原因分析、学习建议
 
 ### 题库管理
+- **内置执医题库** — 默认内置来自 [LearnHelper.json/执医](https://github.com/Hiyomi-Kuro/LearnHelper.json/tree/main/执医) 的全部题目，共 381 个题库、14575 道题（每个 JSON 文件对应一个题库）
 - **多题库** — 导入 JSON 文件，支持多个题库并存
 - **题库内浏览** — 搜索、编辑、删除、新增题目
 - **导入/导出** — 导入外部 JSON 题库，导出任意题库为 JSON
@@ -39,7 +40,8 @@
 
 ### 大模型配置
 - **多配置管理** — 添加多个大模型配置，随时切换
-- **提供商模板** — 内置 OpenAI、Claude、Gemini、阿里云百炼、腾讯混元、DeepSeek、Grok、硅基流动、零一万物、Moonshot、智谱 AI 等模板，一键填充
+- **提供商模板** — 内置 OpenCode Go、OpenAI、Claude、Gemini、阿里云百炼、腾讯混元、DeepSeek、Grok、硅基流动、零一万物、Moonshot、智谱 AI 等模板，一键填充
+- **OpenCode Go 适配** — 默认 API 地址 `https://opencode.ai/inference/go/openai/v1`，支持从 `/models` 动态获取模型列表、自动发送 `x-opencode-session` 会话标识、显示费用/额度消耗
 - **参数调节** — 每个配置可设置 max_tokens、temperature、top_p 默认值
 - **提示词管理** — 自定义答疑和分析提示词，支持参数覆盖（优先级高于配置默认值）
 - **Token 统计** — 按 API 地址 + 模型名分组统计输入/输出/缓存 Token 消耗

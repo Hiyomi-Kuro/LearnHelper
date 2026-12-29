@@ -116,8 +116,9 @@ fun LearnHelperApp() {
     var detailBank by remember { mutableStateOf<QuestionBank?>(null) }
 
     fun reloadQuestions() {
-        questions = bankManager.loadQuestions(activeBankId)
-        allQuestions = bankManager.loadAllQuestions()
+        val all = bankManager.loadAllQuestions()
+        allQuestions = all
+        questions = if (activeBankId == BankManager.MIXED_ID) all else bankManager.loadQuestions(activeBankId)
         banks = bankManager.getBanks()
     }
 
@@ -150,8 +151,9 @@ fun LearnHelperApp() {
 
     DisposableEffect(bankManager) {
         val removeSyncListener = bankManager.addExternalSyncListener {
-            allQuestions = bankManager.loadAllQuestions()
-            questions = bankManager.loadQuestions(activeBankId)
+            val all = bankManager.loadAllQuestions()
+            allQuestions = all
+            questions = if (activeBankId == BankManager.MIXED_ID) all else bankManager.loadQuestions(activeBankId)
             banks = bankManager.getBanks()
             externalSyncRevision++
         }
@@ -169,11 +171,10 @@ fun LearnHelperApp() {
 
     val onBankChanged: (String) -> Unit = { bankId ->
         activeBankId = bankId
-        if (bankId != BankManager.MIXED_ID) {
-            bankManager.activeBankId = bankId
-        }
-        questions = bankManager.loadQuestions(bankId)
-        allQuestions = bankManager.loadAllQuestions()
+        bankManager.activeBankId = bankId
+        val all = if (bankId == BankManager.MIXED_ID) allQuestions else bankManager.loadAllQuestions()
+        allQuestions = all
+        questions = if (bankId == BankManager.MIXED_ID) all else bankManager.loadQuestions(bankId)
         banks = bankManager.getBanks()
     }
 

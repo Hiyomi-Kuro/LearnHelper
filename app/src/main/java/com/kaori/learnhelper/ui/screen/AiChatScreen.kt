@@ -92,6 +92,8 @@ fun AiChatScreen(
         }
     }
 
+    val openCodeSessionId = remember(question.dbId) { "ses_lh_q_${question.dbId}" }
+
     val systemMessage = ChatMessage(
         role = "system",
         content = buildString {
@@ -130,7 +132,7 @@ fun AiChatScreen(
                 val params = prefManager.chatPromptParams
                 val apiMessages = listOf(systemMessage) + newMessages
                 val sb = StringBuilder()
-                qwenApi.chatStream(apiMessages, config, params).collect { delta ->
+                qwenApi.chatStream(apiMessages, config, params, sessionId = openCodeSessionId).collect { delta ->
                     sb.append(delta)
                     streamingContent = sb.toString()
                 }

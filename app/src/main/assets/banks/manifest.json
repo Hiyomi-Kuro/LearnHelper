@@ -1,0 +1,2294 @@
+{
+  "version": "zhiyi-2026-12-29",
+  "source": "https://github.com/Hiyomi-Kuro/LearnHelper.json/tree/main/执医",
+  "bankCount": 381,
+  "questionCount": 14575,
+  "banks": [
+    {
+      "id": "builtin_zhiyi_93c96dd1b8c2",
+      "name": "执医 · 中医 · 中医四诊-318",
+      "file": "banks/builtin_zhiyi_93c96dd1b8c2.json",
+      "questionCount": 318
+    },
+    {
+      "id": "builtin_zhiyi_dd080b071fe3",
+      "name": "执医 · 中医 · 中医基本特点-14",
+      "file": "banks/builtin_zhiyi_dd080b071fe3.json",
+      "questionCount": 14
+    },
+    {
+      "id": "builtin_zhiyi_77bc6c6cfbde",
+      "name": "执医 · 中医 · 中医理论基础-193",
+      "file": "banks/builtin_zhiyi_77bc6c6cfbde.json",
+      "questionCount": 193
+    },
+    {
+      "id": "builtin_zhiyi_7a7ef4c91ca7",
+      "name": "执医 · 临床 · 传染病 · 传染病总论-35",
+      "file": "banks/builtin_zhiyi_7a7ef4c91ca7.json",
+      "questionCount": 35
+    },
+    {
+      "id": "builtin_zhiyi_cca295280fcb",
+      "name": "执医 · 临床 · 传染病 · 传染病超纲-11",
+      "file": "banks/builtin_zhiyi_cca295280fcb.json",
+      "questionCount": 11
+    },
+    {
+      "id": "builtin_zhiyi_5122e9fe2591",
+      "name": "执医 · 临床 · 传染病 · 常见传染病-404",
+      "file": "banks/builtin_zhiyi_5122e9fe2591.json",
+      "questionCount": 404
+    },
+    {
+      "id": "builtin_zhiyi_3fcea762458e",
+      "name": "执医 · 临床 · 传染病 · 性病-82",
+      "file": "banks/builtin_zhiyi_3fcea762458e.json",
+      "questionCount": 82
+    },
+    {
+      "id": "builtin_zhiyi_ed83547d2b5f",
+      "name": "执医 · 临床 · 儿科疾病 · 儿科免疫性疾病-33",
+      "file": "banks/builtin_zhiyi_ed83547d2b5f.json",
+      "questionCount": 33
+    },
+    {
+      "id": "builtin_zhiyi_e4a51824b6df",
+      "name": "执医 · 临床 · 儿科疾病 · 儿科内分泌系统疾病-33",
+      "file": "banks/builtin_zhiyi_e4a51824b6df.json",
+      "questionCount": 33
+    },
+    {
+      "id": "builtin_zhiyi_f232105d3314",
+      "name": "执医 · 临床 · 儿科疾病 · 儿科呼吸系统疾病-106",
+      "file": "banks/builtin_zhiyi_f232105d3314.json",
+      "questionCount": 106
+    },
+    {
+      "id": "builtin_zhiyi_d89d521a6918",
+      "name": "执医 · 临床 · 儿科疾病 · 儿科心血管系统疾病-105",
+      "file": "banks/builtin_zhiyi_d89d521a6918.json",
+      "questionCount": 105
+    },
+    {
+      "id": "builtin_zhiyi_df872290dd3e",
+      "name": "执医 · 临床 · 儿科疾病 · 儿科感染性疾病-89",
+      "file": "banks/builtin_zhiyi_df872290dd3e.json",
+      "questionCount": 89
+    },
+    {
+      "id": "builtin_zhiyi_aec5314e2bf0",
+      "name": "执医 · 临床 · 儿科疾病 · 儿科泌尿系统疾病-73",
+      "file": "banks/builtin_zhiyi_aec5314e2bf0.json",
+      "questionCount": 73
+    },
+    {
+      "id": "builtin_zhiyi_d796882c14d9",
+      "name": "执医 · 临床 · 儿科疾病 · 儿科消化系统疾病-128",
+      "file": "banks/builtin_zhiyi_d796882c14d9.json",
+      "questionCount": 128
+    },
+    {
+      "id": "builtin_zhiyi_0e258cbfc8ba",
+      "name": "执医 · 临床 · 儿科疾病 · 儿科生长发育-58",
+      "file": "banks/builtin_zhiyi_0e258cbfc8ba.json",
+      "questionCount": 58
+    },
+    {
+      "id": "builtin_zhiyi_cbca3f015428",
+      "name": "执医 · 临床 · 儿科疾病 · 儿科神经系统疾病-85",
+      "file": "banks/builtin_zhiyi_cbca3f015428.json",
+      "questionCount": 85
+    },
+    {
+      "id": "builtin_zhiyi_0f36e97d4645",
+      "name": "执医 · 临床 · 儿科疾病 · 儿科结核病-54",
+      "file": "banks/builtin_zhiyi_0f36e97d4645.json",
+      "questionCount": 54
+    },
+    {
+      "id": "builtin_zhiyi_c5e63b4f72b5",
+      "name": "执医 · 临床 · 儿科疾病 · 儿科绪论-17",
+      "file": "banks/builtin_zhiyi_c5e63b4f72b5.json",
+      "questionCount": 17
+    },
+    {
+      "id": "builtin_zhiyi_c91747f7f876",
+      "name": "执医 · 临床 · 儿科疾病 · 儿科血液系统疾病-62",
+      "file": "banks/builtin_zhiyi_c91747f7f876.json",
+      "questionCount": 62
+    },
+    {
+      "id": "builtin_zhiyi_25f5a6c9069d",
+      "name": "执医 · 临床 · 儿科疾病 · 儿科遗传性疾病-48",
+      "file": "banks/builtin_zhiyi_25f5a6c9069d.json",
+      "questionCount": 48
+    },
+    {
+      "id": "builtin_zhiyi_e8a4baaecd7f",
+      "name": "执医 · 临床 · 儿科疾病 · 新生儿与新生儿疾病-132",
+      "file": "banks/builtin_zhiyi_e8a4baaecd7f.json",
+      "questionCount": 132
+    },
+    {
+      "id": "builtin_zhiyi_b3787e6d1a32",
+      "name": "执医 · 临床 · 儿科疾病 · 营养和营养障碍疾病-108",
+      "file": "banks/builtin_zhiyi_b3787e6d1a32.json",
+      "questionCount": 108
+    },
+    {
+      "id": "builtin_zhiyi_2c06ea51448d",
+      "name": "执医 · 临床 · 内分泌代谢系统疾病 · 下丘脑-垂体疾病-66",
+      "file": "banks/builtin_zhiyi_2c06ea51448d.json",
+      "questionCount": 66
+    },
+    {
+      "id": "builtin_zhiyi_17a0e39c8b5b",
+      "name": "执医 · 临床 · 内分泌代谢系统疾病 · 内分泌代谢系统疾病概述-9",
+      "file": "banks/builtin_zhiyi_17a0e39c8b5b.json",
+      "questionCount": 9
+    },
+    {
+      "id": "builtin_zhiyi_9ac7ec790510",
+      "name": "执医 · 临床 · 内分泌代谢系统疾病 · 内分泌代谢系统疾病超纲-4",
+      "file": "banks/builtin_zhiyi_9ac7ec790510.json",
+      "questionCount": 4
+    },
+    {
+      "id": "builtin_zhiyi_34e16bd07981",
+      "name": "执医 · 临床 · 内分泌代谢系统疾病 · 水电解质酸碱平衡失调-82",
+      "file": "banks/builtin_zhiyi_34e16bd07981.json",
+      "questionCount": 82
+    },
+    {
+      "id": "builtin_zhiyi_a6c814032072",
+      "name": "执医 · 临床 · 内分泌代谢系统疾病 · 甲状旁腺疾病-15",
+      "file": "banks/builtin_zhiyi_a6c814032072.json",
+      "questionCount": 15
+    },
+    {
+      "id": "builtin_zhiyi_a6503128ff8d",
+      "name": "执医 · 临床 · 内分泌代谢系统疾病 · 甲状腺疾病-189",
+      "file": "banks/builtin_zhiyi_a6503128ff8d.json",
+      "questionCount": 189
+    },
+    {
+      "id": "builtin_zhiyi_9098c330571b",
+      "name": "执医 · 临床 · 内分泌代谢系统疾病 · 糖尿病与低血糖症-147",
+      "file": "banks/builtin_zhiyi_9098c330571b.json",
+      "questionCount": 147
+    },
+    {
+      "id": "builtin_zhiyi_da4d839bdba3",
+      "name": "执医 · 临床 · 内分泌代谢系统疾病 · 肾上腺疾病-68",
+      "file": "banks/builtin_zhiyi_da4d839bdba3.json",
+      "questionCount": 68
+    },
+    {
+      "id": "builtin_zhiyi_74211accd4c2",
+      "name": "执医 · 临床 · 内分泌代谢系统疾病 · 骨质疏松症-6",
+      "file": "banks/builtin_zhiyi_74211accd4c2.json",
+      "questionCount": 6
+    },
+    {
+      "id": "builtin_zhiyi_85f11af37518",
+      "name": "执医 · 临床 · 内科总论 · 中暑-63",
+      "file": "banks/builtin_zhiyi_85f11af37518.json",
+      "questionCount": 11
+    },
+    {
+      "id": "builtin_zhiyi_d22286223b86",
+      "name": "执医 · 临床 · 内科总论 · 中毒-63",
+      "file": "banks/builtin_zhiyi_d22286223b86.json",
+      "questionCount": 63
+    },
+    {
+      "id": "builtin_zhiyi_956e18eb961c",
+      "name": "执医 · 临床 · 呼吸系统疾病 · 呼吸系统疾病超纲-22",
+      "file": "banks/builtin_zhiyi_956e18eb961c.json",
+      "questionCount": 22
+    },
+    {
+      "id": "builtin_zhiyi_6e47768537f2",
+      "name": "执医 · 临床 · 呼吸系统疾病 · 呼吸衰竭-52",
+      "file": "banks/builtin_zhiyi_6e47768537f2.json",
+      "questionCount": 52
+    },
+    {
+      "id": "builtin_zhiyi_fc0f178a84a8",
+      "name": "执医 · 临床 · 呼吸系统疾病 · 急性呼吸窘迫综合征-18",
+      "file": "banks/builtin_zhiyi_fc0f178a84a8.json",
+      "questionCount": 18
+    },
+    {
+      "id": "builtin_zhiyi_2b24bb58f3aa",
+      "name": "执医 · 临床 · 呼吸系统疾病 · 慢性阻塞性肺疾病-103",
+      "file": "banks/builtin_zhiyi_2b24bb58f3aa.json",
+      "questionCount": 103
+    },
+    {
+      "id": "builtin_zhiyi_d41b6a093567",
+      "name": "执医 · 临床 · 呼吸系统疾病 · 支气管哮喘-96",
+      "file": "banks/builtin_zhiyi_d41b6a093567.json",
+      "questionCount": 96
+    },
+    {
+      "id": "builtin_zhiyi_b4fcaab5013a",
+      "name": "执医 · 临床 · 呼吸系统疾病 · 支气管扩张-52",
+      "file": "banks/builtin_zhiyi_b4fcaab5013a.json",
+      "questionCount": 52
+    },
+    {
+      "id": "builtin_zhiyi_7ef022de44dd",
+      "name": "执医 · 临床 · 呼吸系统疾病 · 气胸-49",
+      "file": "banks/builtin_zhiyi_7ef022de44dd.json",
+      "questionCount": 49
+    },
+    {
+      "id": "builtin_zhiyi_024a2539f611",
+      "name": "执医 · 临床 · 呼吸系统疾病 · 睡眠呼吸暂停综合征-5",
+      "file": "banks/builtin_zhiyi_024a2539f611.json",
+      "questionCount": 5
+    },
+    {
+      "id": "builtin_zhiyi_5adb16c3c012",
+      "name": "执医 · 临床 · 呼吸系统疾病 · 纵隔肿瘤-13",
+      "file": "banks/builtin_zhiyi_5adb16c3c012.json",
+      "questionCount": 13
+    },
+    {
+      "id": "builtin_zhiyi_c38613e909af",
+      "name": "执医 · 临床 · 呼吸系统疾病 · 肋骨骨折-16",
+      "file": "banks/builtin_zhiyi_c38613e909af.json",
+      "questionCount": 16
+    },
+    {
+      "id": "builtin_zhiyi_52a38e345b03",
+      "name": "执医 · 临床 · 呼吸系统疾病 · 肺动脉高压-55",
+      "file": "banks/builtin_zhiyi_52a38e345b03.json",
+      "questionCount": 55
+    },
+    {
+      "id": "builtin_zhiyi_917a8d665f07",
+      "name": "执医 · 临床 · 呼吸系统疾病 · 肺炎-128",
+      "file": "banks/builtin_zhiyi_917a8d665f07.json",
+      "questionCount": 128
+    },
+    {
+      "id": "builtin_zhiyi_c3278124e48c",
+      "name": "执医 · 临床 · 呼吸系统疾病 · 肺癌-82",
+      "file": "banks/builtin_zhiyi_c3278124e48c.json",
+      "questionCount": 82
+    },
+    {
+      "id": "builtin_zhiyi_6468377cef27",
+      "name": "执医 · 临床 · 呼吸系统疾病 · 肺结核-76",
+      "file": "banks/builtin_zhiyi_6468377cef27.json",
+      "questionCount": 76
+    },
+    {
+      "id": "builtin_zhiyi_1ded6d01dec3",
+      "name": "执医 · 临床 · 呼吸系统疾病 · 肺脓肿-31",
+      "file": "banks/builtin_zhiyi_1ded6d01dec3.json",
+      "questionCount": 31
+    },
+    {
+      "id": "builtin_zhiyi_4f3491283da2",
+      "name": "执医 · 临床 · 呼吸系统疾病 · 肺血栓栓塞症-49",
+      "file": "banks/builtin_zhiyi_4f3491283da2.json",
+      "questionCount": 49
+    },
+    {
+      "id": "builtin_zhiyi_1584f89d4e5b",
+      "name": "执医 · 临床 · 呼吸系统疾病 · 胸腔积液-92",
+      "file": "banks/builtin_zhiyi_1584f89d4e5b.json",
+      "questionCount": 92
+    },
+    {
+      "id": "builtin_zhiyi_0cbc617de864",
+      "name": "执医 · 临床 · 呼吸系统疾病 · 间质性肺病-15",
+      "file": "banks/builtin_zhiyi_0cbc617de864.json",
+      "questionCount": 15
+    },
+    {
+      "id": "builtin_zhiyi_90282aab46e3",
+      "name": "执医 · 临床 · 外科总论 · 乳房疾病-99",
+      "file": "banks/builtin_zhiyi_90282aab46e3.json",
+      "questionCount": 99
+    },
+    {
+      "id": "builtin_zhiyi_c2dcbf41b0a8",
+      "name": "执医 · 临床 · 外科总论 · 创伤-27",
+      "file": "banks/builtin_zhiyi_c2dcbf41b0a8.json",
+      "questionCount": 27
+    },
+    {
+      "id": "builtin_zhiyi_e5595d3f0e6a",
+      "name": "执医 · 临床 · 外科总论 · 围手术期处理-74",
+      "file": "banks/builtin_zhiyi_e5595d3f0e6a.json",
+      "questionCount": 74
+    },
+    {
+      "id": "builtin_zhiyi_a71efea1773d",
+      "name": "执医 · 临床 · 外科总论 · 外科总论超纲-11",
+      "file": "banks/builtin_zhiyi_a71efea1773d.json",
+      "questionCount": 11
+    },
+    {
+      "id": "builtin_zhiyi_1f8cd569a874",
+      "name": "执医 · 临床 · 外科总论 · 外科感染-136",
+      "file": "banks/builtin_zhiyi_1f8cd569a874.json",
+      "questionCount": 136
+    },
+    {
+      "id": "builtin_zhiyi_cd374e642faa",
+      "name": "执医 · 临床 · 外科总论 · 外科营养-35",
+      "file": "banks/builtin_zhiyi_cd374e642faa.json",
+      "questionCount": 35
+    },
+    {
+      "id": "builtin_zhiyi_140258d43672",
+      "name": "执医 · 临床 · 外科总论 · 无菌术-11",
+      "file": "banks/builtin_zhiyi_140258d43672.json",
+      "questionCount": 11
+    },
+    {
+      "id": "builtin_zhiyi_322d2870056d",
+      "name": "执医 · 临床 · 外科总论 · 烧伤-60",
+      "file": "banks/builtin_zhiyi_322d2870056d.json",
+      "questionCount": 60
+    },
+    {
+      "id": "builtin_zhiyi_8ebae32a5311",
+      "name": "执医 · 临床 · 女性生殖系统疾病 · 不孕症与辅助生殖技术-20",
+      "file": "banks/builtin_zhiyi_8ebae32a5311.json",
+      "questionCount": 20
+    },
+    {
+      "id": "builtin_zhiyi_902acfb0d3ee",
+      "name": "执医 · 临床 · 女性生殖系统疾病 · 产前检查与孕期保健-32",
+      "file": "banks/builtin_zhiyi_902acfb0d3ee.json",
+      "questionCount": 32
+    },
+    {
+      "id": "builtin_zhiyi_fb44e7c33725",
+      "name": "执医 · 临床 · 女性生殖系统疾病 · 产褥期并发症-16",
+      "file": "banks/builtin_zhiyi_fb44e7c33725.json",
+      "questionCount": 16
+    },
+    {
+      "id": "builtin_zhiyi_81203f90ef02",
+      "name": "执医 · 临床 · 女性生殖系统疾病 · 分娩期并发症-56",
+      "file": "banks/builtin_zhiyi_81203f90ef02.json",
+      "questionCount": 56
+    },
+    {
+      "id": "builtin_zhiyi_9a9b5539a4c5",
+      "name": "执医 · 临床 · 女性生殖系统疾病 · 女性生殖器官肿瘤-221",
+      "file": "banks/builtin_zhiyi_9a9b5539a4c5.json",
+      "questionCount": 221
+    },
+    {
+      "id": "builtin_zhiyi_4ca27cd5628f",
+      "name": "执医 · 临床 · 女性生殖系统疾病 · 女性生殖系统炎症-85",
+      "file": "banks/builtin_zhiyi_4ca27cd5628f.json",
+      "questionCount": 85
+    },
+    {
+      "id": "builtin_zhiyi_e01a6a68a961",
+      "name": "执医 · 临床 · 女性生殖系统疾病 · 妇女保健-2",
+      "file": "banks/builtin_zhiyi_e01a6a68a961.json",
+      "questionCount": 2
+    },
+    {
+      "id": "builtin_zhiyi_81d0dcd2c12f",
+      "name": "执医 · 临床 · 女性生殖系统疾病 · 妊娠合并内外科疾病-46",
+      "file": "banks/builtin_zhiyi_81d0dcd2c12f.json",
+      "questionCount": 46
+    },
+    {
+      "id": "builtin_zhiyi_7ff70ae5e79b",
+      "name": "执医 · 临床 · 女性生殖系统疾病 · 妊娠滋养细胞疾病-67",
+      "file": "banks/builtin_zhiyi_7ff70ae5e79b.json",
+      "questionCount": 67
+    },
+    {
+      "id": "builtin_zhiyi_f5cdf1848e92",
+      "name": "执医 · 临床 · 女性生殖系统疾病 · 妊娠生理-25",
+      "file": "banks/builtin_zhiyi_f5cdf1848e92.json",
+      "questionCount": 25
+    },
+    {
+      "id": "builtin_zhiyi_727142290e04",
+      "name": "执医 · 临床 · 女性生殖系统疾病 · 妊娠诊断-30",
+      "file": "banks/builtin_zhiyi_727142290e04.json",
+      "questionCount": 30
+    },
+    {
+      "id": "builtin_zhiyi_77d2cdcb86f6",
+      "name": "执医 · 临床 · 女性生殖系统疾病 · 子宫内膜异位症和子宫腺肌病-51",
+      "file": "banks/builtin_zhiyi_77d2cdcb86f6.json",
+      "questionCount": 51
+    },
+    {
+      "id": "builtin_zhiyi_4f2ce7ce74e8",
+      "name": "执医 · 临床 · 女性生殖系统疾病 · 异常分娩-72",
+      "file": "banks/builtin_zhiyi_4f2ce7ce74e8.json",
+      "questionCount": 72
+    },
+    {
+      "id": "builtin_zhiyi_6a7a3e73865c",
+      "name": "执医 · 临床 · 女性生殖系统疾病 · 正常产褥-15",
+      "file": "banks/builtin_zhiyi_6a7a3e73865c.json",
+      "questionCount": 15
+    },
+    {
+      "id": "builtin_zhiyi_c876e9b35e4d",
+      "name": "执医 · 临床 · 女性生殖系统疾病 · 正常分娩-46",
+      "file": "banks/builtin_zhiyi_c876e9b35e4d.json",
+      "questionCount": 46
+    },
+    {
+      "id": "builtin_zhiyi_4c98022aa4bb",
+      "name": "执医 · 临床 · 女性生殖系统疾病 · 生殖内分泌疾病-76",
+      "file": "banks/builtin_zhiyi_4c98022aa4bb.json",
+      "questionCount": 76
+    },
+    {
+      "id": "builtin_zhiyi_f5c9bff6d2cd",
+      "name": "执医 · 临床 · 女性生殖系统疾病 · 生育规划-54",
+      "file": "banks/builtin_zhiyi_f5c9bff6d2cd.json",
+      "questionCount": 54
+    },
+    {
+      "id": "builtin_zhiyi_cf095c032124",
+      "name": "执医 · 临床 · 女性生殖系统疾病 · 病理妊娠-223",
+      "file": "banks/builtin_zhiyi_cf095c032124.json",
+      "questionCount": 223
+    },
+    {
+      "id": "builtin_zhiyi_98d14b3299e4",
+      "name": "执医 · 临床 · 女性生殖系统疾病 · 盆底功能障碍性及生殖器官损伤疾病-34",
+      "file": "banks/builtin_zhiyi_98d14b3299e4.json",
+      "questionCount": 34
+    },
+    {
+      "id": "builtin_zhiyi_f070beb196ec",
+      "name": "执医 · 临床 · 女性生殖系统疾病 · 遗传咨询、产前筛查、产前诊断-12",
+      "file": "banks/builtin_zhiyi_f070beb196ec.json",
+      "questionCount": 12
+    },
+    {
+      "id": "builtin_zhiyi_0f67fd8e2570",
+      "name": "执医 · 临床 · 心血管系统疾病 · 主动脉疾病-8",
+      "file": "banks/builtin_zhiyi_0f67fd8e2570.json",
+      "questionCount": 8
+    },
+    {
+      "id": "builtin_zhiyi_7d34b9c1f062",
+      "name": "执医 · 临床 · 心血管系统疾病 · 冠状动脉性心脏病-174",
+      "file": "banks/builtin_zhiyi_7d34b9c1f062.json",
+      "questionCount": 174
+    },
+    {
+      "id": "builtin_zhiyi_5b4b6b5f0ffd",
+      "name": "执医 · 临床 · 心血管系统疾病 · 周围血管疾病-66",
+      "file": "banks/builtin_zhiyi_5b4b6b5f0ffd.json",
+      "questionCount": 66
+    },
+    {
+      "id": "builtin_zhiyi_31b72f6d75d9",
+      "name": "执医 · 临床 · 心血管系统疾病 · 心力衰竭-124",
+      "file": "banks/builtin_zhiyi_31b72f6d75d9.json",
+      "questionCount": 124
+    },
+    {
+      "id": "builtin_zhiyi_928800ae2adb",
+      "name": "执医 · 临床 · 心血管系统疾病 · 心律失常-142",
+      "file": "banks/builtin_zhiyi_928800ae2adb.json",
+      "questionCount": 142
+    },
+    {
+      "id": "builtin_zhiyi_41d09344b017",
+      "name": "执医 · 临床 · 心血管系统疾病 · 心源性休克-84",
+      "file": "banks/builtin_zhiyi_41d09344b017.json",
+      "questionCount": 84
+    },
+    {
+      "id": "builtin_zhiyi_82500def99aa",
+      "name": "执医 · 临床 · 心血管系统疾病 · 心肌炎-18",
+      "file": "banks/builtin_zhiyi_82500def99aa.json",
+      "questionCount": 18
+    },
+    {
+      "id": "builtin_zhiyi_4a830aea7421",
+      "name": "执医 · 临床 · 心血管系统疾病 · 心肌病-46",
+      "file": "banks/builtin_zhiyi_4a830aea7421.json",
+      "questionCount": 46
+    },
+    {
+      "id": "builtin_zhiyi_6675d745307f",
+      "name": "执医 · 临床 · 心血管系统疾病 · 心脏压塞-19",
+      "file": "banks/builtin_zhiyi_6675d745307f.json",
+      "questionCount": 19
+    },
+    {
+      "id": "builtin_zhiyi_8eb1ddc9a894",
+      "name": "执医 · 临床 · 心血管系统疾病 · 心脏瓣膜病-104",
+      "file": "banks/builtin_zhiyi_8eb1ddc9a894.json",
+      "questionCount": 104
+    },
+    {
+      "id": "builtin_zhiyi_0aab84319f39",
+      "name": "执医 · 临床 · 心血管系统疾病 · 心脏骤停-36",
+      "file": "banks/builtin_zhiyi_0aab84319f39.json",
+      "questionCount": 36
+    },
+    {
+      "id": "builtin_zhiyi_c199879c0e6f",
+      "name": "执医 · 临床 · 心血管系统疾病 · 心血管系统疾病超纲-12",
+      "file": "banks/builtin_zhiyi_c199879c0e6f.json",
+      "questionCount": 12
+    },
+    {
+      "id": "builtin_zhiyi_c3084da21aa0",
+      "name": "执医 · 临床 · 心血管系统疾病 · 急性心包炎",
+      "file": "banks/builtin_zhiyi_c3084da21aa0.json",
+      "questionCount": 32
+    },
+    {
+      "id": "builtin_zhiyi_2f9b86f904e4",
+      "name": "执医 · 临床 · 心血管系统疾病 · 感染性心内膜炎-35",
+      "file": "banks/builtin_zhiyi_2f9b86f904e4.json",
+      "questionCount": 35
+    },
+    {
+      "id": "builtin_zhiyi_ea8de612a9ff",
+      "name": "执医 · 临床 · 心血管系统疾病 · 高血压-121",
+      "file": "banks/builtin_zhiyi_ea8de612a9ff.json",
+      "questionCount": 121
+    },
+    {
+      "id": "builtin_zhiyi_9f04fba050c1",
+      "name": "执医 · 临床 · 泌尿系统疾病 · 尿液检测-48",
+      "file": "banks/builtin_zhiyi_9f04fba050c1.json",
+      "questionCount": 48
+    },
+    {
+      "id": "builtin_zhiyi_8e347224c3ac",
+      "name": "执医 · 临床 · 泌尿系统疾病 · 尿路感染-65",
+      "file": "banks/builtin_zhiyi_8e347224c3ac.json",
+      "questionCount": 65
+    },
+    {
+      "id": "builtin_zhiyi_74badaf07a66",
+      "name": "执医 · 临床 · 泌尿系统疾病 · 尿路结石-66",
+      "file": "banks/builtin_zhiyi_74badaf07a66.json",
+      "questionCount": 66
+    },
+    {
+      "id": "builtin_zhiyi_9ac8ec55683b",
+      "name": "执医 · 临床 · 泌尿系统疾病 · 泌尿男性生殖系统先天性畸形-25",
+      "file": "banks/builtin_zhiyi_9ac8ec55683b.json",
+      "questionCount": 25
+    },
+    {
+      "id": "builtin_zhiyi_93b04becf36b",
+      "name": "执医 · 临床 · 泌尿系统疾病 · 泌尿男性生殖系统结核-43",
+      "file": "banks/builtin_zhiyi_93b04becf36b.json",
+      "questionCount": 43
+    },
+    {
+      "id": "builtin_zhiyi_002131114223",
+      "name": "执医 · 临床 · 泌尿系统疾病 · 泌尿男性生殖系统肿瘤-112",
+      "file": "banks/builtin_zhiyi_002131114223.json",
+      "questionCount": 112
+    },
+    {
+      "id": "builtin_zhiyi_0fbe28d70710",
+      "name": "执医 · 临床 · 泌尿系统疾病 · 泌尿系统外伤-56",
+      "file": "banks/builtin_zhiyi_0fbe28d70710.json",
+      "questionCount": 56
+    },
+    {
+      "id": "builtin_zhiyi_684611f07ff3",
+      "name": "执医 · 临床 · 泌尿系统疾病 · 泌尿系统梗阻-40",
+      "file": "banks/builtin_zhiyi_684611f07ff3.json",
+      "questionCount": 40
+    },
+    {
+      "id": "builtin_zhiyi_9759d5662feb",
+      "name": "执医 · 临床 · 泌尿系统疾病 · 泌尿系统疾病超纲-8",
+      "file": "banks/builtin_zhiyi_9759d5662feb.json",
+      "questionCount": 8
+    },
+    {
+      "id": "builtin_zhiyi_8e3461172e1d",
+      "name": "执医 · 临床 · 泌尿系统疾病 · 男性生殖系统感染-15",
+      "file": "banks/builtin_zhiyi_8e3461172e1d.json",
+      "questionCount": 15
+    },
+    {
+      "id": "builtin_zhiyi_e7a917f16ce2",
+      "name": "执医 · 临床 · 泌尿系统疾病 · 肾功能不全-78",
+      "file": "banks/builtin_zhiyi_e7a917f16ce2.json",
+      "questionCount": 78
+    },
+    {
+      "id": "builtin_zhiyi_16b29821a1c5",
+      "name": "执医 · 临床 · 泌尿系统疾病 · 肾小球疾病-199",
+      "file": "banks/builtin_zhiyi_16b29821a1c5.json",
+      "questionCount": 199
+    },
+    {
+      "id": "builtin_zhiyi_067c2feca8c5",
+      "name": "执医 · 临床 · 泌尿系统疾病 · 肾间质疾病-9",
+      "file": "banks/builtin_zhiyi_067c2feca8c5.json",
+      "questionCount": 9
+    },
+    {
+      "id": "builtin_zhiyi_74e800b9d713",
+      "name": "执医 · 临床 · 消化系统疾病 · 消化系统疾病超纲-26",
+      "file": "banks/builtin_zhiyi_74e800b9d713.json",
+      "questionCount": 26
+    },
+    {
+      "id": "builtin_zhiyi_e89d7f2993cc",
+      "name": "执医 · 临床 · 消化系统疾病 · 消化道出血-64",
+      "file": "banks/builtin_zhiyi_e89d7f2993cc.json",
+      "questionCount": 64
+    },
+    {
+      "id": "builtin_zhiyi_d9314ae704e8",
+      "name": "执医 · 临床 · 消化系统疾病 · 直肠肛管疾病-98",
+      "file": "banks/builtin_zhiyi_d9314ae704e8.json",
+      "questionCount": 98
+    },
+    {
+      "id": "builtin_zhiyi_82c1e1d477a9",
+      "name": "执医 · 临床 · 消化系统疾病 · 肝脏疾病-268",
+      "file": "banks/builtin_zhiyi_82c1e1d477a9.json",
+      "questionCount": 268
+    },
+    {
+      "id": "builtin_zhiyi_3909377abc9c",
+      "name": "执医 · 临床 · 消化系统疾病 · 肠道疾病-252",
+      "file": "banks/builtin_zhiyi_3909377abc9c.json",
+      "questionCount": 252
+    },
+    {
+      "id": "builtin_zhiyi_66d6d127c266",
+      "name": "执医 · 临床 · 消化系统疾病 · 胆道疾病-121",
+      "file": "banks/builtin_zhiyi_66d6d127c266.json",
+      "questionCount": 121
+    },
+    {
+      "id": "builtin_zhiyi_e6846f060c87",
+      "name": "执医 · 临床 · 消化系统疾病 · 胰腺疾病-147",
+      "file": "banks/builtin_zhiyi_e6846f060c87.json",
+      "questionCount": 147
+    },
+    {
+      "id": "builtin_zhiyi_c6aa322f417d",
+      "name": "执医 · 临床 · 消化系统疾病 · 腹外疝-66",
+      "file": "banks/builtin_zhiyi_c6aa322f417d.json",
+      "questionCount": 66
+    },
+    {
+      "id": "builtin_zhiyi_c2ebf5639df6",
+      "name": "执医 · 临床 · 消化系统疾病 · 腹膜炎-68",
+      "file": "banks/builtin_zhiyi_c2ebf5639df6.json",
+      "questionCount": 68
+    },
+    {
+      "id": "builtin_zhiyi_a30a48a144a0",
+      "name": "执医 · 临床 · 消化系统疾病 · 腹部损伤-80",
+      "file": "banks/builtin_zhiyi_a30a48a144a0.json",
+      "questionCount": 80
+    },
+    {
+      "id": "builtin_zhiyi_ef811912ec83",
+      "name": "执医 · 临床 · 消化系统疾病 · 阑尾炎-66",
+      "file": "banks/builtin_zhiyi_ef811912ec83.json",
+      "questionCount": 66
+    },
+    {
+      "id": "builtin_zhiyi_f82699ecacbc",
+      "name": "执医 · 临床 · 消化系统疾病 · 食管胃十二指肠疾病-395",
+      "file": "banks/builtin_zhiyi_f82699ecacbc.json",
+      "questionCount": 394
+    },
+    {
+      "id": "builtin_zhiyi_58b881a2827e",
+      "name": "执医 · 临床 · 神经系统疾病 · 中枢神经系统感染性疾病",
+      "file": "banks/builtin_zhiyi_58b881a2827e.json",
+      "questionCount": 1
+    },
+    {
+      "id": "builtin_zhiyi_b418a2d0ad8c",
+      "name": "执医 · 临床 · 神经系统疾病 · 中枢神经系统脱髓鞘疾病-8",
+      "file": "banks/builtin_zhiyi_b418a2d0ad8c.json",
+      "questionCount": 8
+    },
+    {
+      "id": "builtin_zhiyi_0c1e2bf9eb75",
+      "name": "执医 · 临床 · 神经系统疾病 · 周围神经病-26",
+      "file": "banks/builtin_zhiyi_0c1e2bf9eb75.json",
+      "questionCount": 26
+    },
+    {
+      "id": "builtin_zhiyi_8eda4b0e9e06",
+      "name": "执医 · 临床 · 神经系统疾病 · 癫痫-28",
+      "file": "banks/builtin_zhiyi_8eda4b0e9e06.json",
+      "questionCount": 28
+    },
+    {
+      "id": "builtin_zhiyi_f5a2ec1f56f2",
+      "name": "执医 · 临床 · 神经系统疾病 · 神经-肌肉接头疾病与肌肉疾病-30",
+      "file": "banks/builtin_zhiyi_f5a2ec1f56f2.json",
+      "questionCount": 30
+    },
+    {
+      "id": "builtin_zhiyi_50585a65da91",
+      "name": "执医 · 临床 · 神经系统疾病 · 神经系统疾病概论-67",
+      "file": "banks/builtin_zhiyi_50585a65da91.json",
+      "questionCount": 67
+    },
+    {
+      "id": "builtin_zhiyi_7d038125c4cb",
+      "name": "执医 · 临床 · 神经系统疾病 · 神经系统疾病超纲-24",
+      "file": "banks/builtin_zhiyi_7d038125c4cb.json",
+      "questionCount": 24
+    },
+    {
+      "id": "builtin_zhiyi_2c39ebdfdf49",
+      "name": "执医 · 临床 · 神经系统疾病 · 脊髓病变-13",
+      "file": "banks/builtin_zhiyi_2c39ebdfdf49.json",
+      "questionCount": 13
+    },
+    {
+      "id": "builtin_zhiyi_dbd3a334dc8a",
+      "name": "执医 · 临床 · 神经系统疾病 · 脑疝-23",
+      "file": "banks/builtin_zhiyi_dbd3a334dc8a.json",
+      "questionCount": 23
+    },
+    {
+      "id": "builtin_zhiyi_259467ed2306",
+      "name": "执医 · 临床 · 神经系统疾病 · 脑血管疾病-120",
+      "file": "banks/builtin_zhiyi_259467ed2306.json",
+      "questionCount": 120
+    },
+    {
+      "id": "builtin_zhiyi_d49dadb040b9",
+      "name": "执医 · 临床 · 神经系统疾病 · 运动障碍-32",
+      "file": "banks/builtin_zhiyi_d49dadb040b9.json",
+      "questionCount": 32
+    },
+    {
+      "id": "builtin_zhiyi_770ad1bd50a3",
+      "name": "执医 · 临床 · 神经系统疾病 · 颅内压增高-23",
+      "file": "banks/builtin_zhiyi_770ad1bd50a3.json",
+      "questionCount": 23
+    },
+    {
+      "id": "builtin_zhiyi_0dce3e9e7df2",
+      "name": "执医 · 临床 · 神经系统疾病 · 颅内肿瘤-27",
+      "file": "banks/builtin_zhiyi_0dce3e9e7df2.json",
+      "questionCount": 27
+    },
+    {
+      "id": "builtin_zhiyi_7076dc6df2e7",
+      "name": "执医 · 临床 · 神经系统疾病 · 颅脑损伤-94",
+      "file": "banks/builtin_zhiyi_7076dc6df2e7.json",
+      "questionCount": 94
+    },
+    {
+      "id": "builtin_zhiyi_2dfa8c3ba2c3",
+      "name": "执医 · 临床 · 精神疾病 · 分离障碍-14",
+      "file": "banks/builtin_zhiyi_2dfa8c3ba2c3.json",
+      "questionCount": 14
+    },
+    {
+      "id": "builtin_zhiyi_0d6bf9fd9580",
+      "name": "执医 · 临床 · 精神疾病 · 喂养障碍与进食障碍-14",
+      "file": "banks/builtin_zhiyi_0d6bf9fd9580.json",
+      "questionCount": 14
+    },
+    {
+      "id": "builtin_zhiyi_af1e7a1ad54c",
+      "name": "执医 · 临床 · 精神疾病 · 头痛障碍-21",
+      "file": "banks/builtin_zhiyi_af1e7a1ad54c.json",
+      "questionCount": 21
+    },
+    {
+      "id": "builtin_zhiyi_7074a6cfea70",
+      "name": "执医 · 临床 · 精神疾病 · 应激障碍",
+      "file": "banks/builtin_zhiyi_7074a6cfea70.json",
+      "questionCount": 19
+    },
+    {
+      "id": "builtin_zhiyi_fdb18df61265",
+      "name": "执医 · 临床 · 精神疾病 · 强迫障碍-19",
+      "file": "banks/builtin_zhiyi_fdb18df61265.json",
+      "questionCount": 19
+    },
+    {
+      "id": "builtin_zhiyi_ab8fd402427f",
+      "name": "执医 · 临床 · 精神疾病 · 心境障碍-57",
+      "file": "banks/builtin_zhiyi_ab8fd402427f.json",
+      "questionCount": 57
+    },
+    {
+      "id": "builtin_zhiyi_cc266c322a96",
+      "name": "执医 · 临床 · 精神疾病 · 焦虑障碍与恐惧障碍-35",
+      "file": "banks/builtin_zhiyi_cc266c322a96.json",
+      "questionCount": 35
+    },
+    {
+      "id": "builtin_zhiyi_4cc9c6e04477",
+      "name": "执医 · 临床 · 精神疾病 · 物质使用所致精神障碍-30",
+      "file": "banks/builtin_zhiyi_4cc9c6e04477.json",
+      "questionCount": 30
+    },
+    {
+      "id": "builtin_zhiyi_506835f8d5f5",
+      "name": "执医 · 临床 · 精神疾病 · 睡眠障碍-11",
+      "file": "banks/builtin_zhiyi_506835f8d5f5.json",
+      "questionCount": 11
+    },
+    {
+      "id": "builtin_zhiyi_6e19c00d6ca1",
+      "name": "执医 · 临床 · 精神疾病 · 神经认知障碍-34",
+      "file": "banks/builtin_zhiyi_6e19c00d6ca1.json",
+      "questionCount": 34
+    },
+    {
+      "id": "builtin_zhiyi_3527254ec169",
+      "name": "执医 · 临床 · 精神疾病 · 精神分裂症-62",
+      "file": "banks/builtin_zhiyi_3527254ec169.json",
+      "questionCount": 62
+    },
+    {
+      "id": "builtin_zhiyi_010123c919eb",
+      "name": "执医 · 临床 · 精神疾病 · 精神障碍-75",
+      "file": "banks/builtin_zhiyi_010123c919eb.json",
+      "questionCount": 75
+    },
+    {
+      "id": "builtin_zhiyi_74ab25d2e5f2",
+      "name": "执医 · 临床 · 精神疾病 · 躯体障碍-3",
+      "file": "banks/builtin_zhiyi_74ab25d2e5f2.json",
+      "questionCount": 3
+    },
+    {
+      "id": "builtin_zhiyi_b93feb9211b6",
+      "name": "执医 · 临床 · 血液系统疾病 · 出血性疾病-57",
+      "file": "banks/builtin_zhiyi_b93feb9211b6.json",
+      "questionCount": 57
+    },
+    {
+      "id": "builtin_zhiyi_d8525724ff3c",
+      "name": "执医 · 临床 · 血液系统疾病 · 多发性骨髓瘤-14",
+      "file": "banks/builtin_zhiyi_d8525724ff3c.json",
+      "questionCount": 14
+    },
+    {
+      "id": "builtin_zhiyi_54fc6d69b510",
+      "name": "执医 · 临床 · 血液系统疾病 · 淋巴瘤-51",
+      "file": "banks/builtin_zhiyi_54fc6d69b510.json",
+      "questionCount": 51
+    },
+    {
+      "id": "builtin_zhiyi_08f6e5d6af6f",
+      "name": "执医 · 临床 · 血液系统疾病 · 白细胞减少-12",
+      "file": "banks/builtin_zhiyi_08f6e5d6af6f.json",
+      "questionCount": 12
+    },
+    {
+      "id": "builtin_zhiyi_eb0227047fef",
+      "name": "执医 · 临床 · 血液系统疾病 · 白血病-90",
+      "file": "banks/builtin_zhiyi_eb0227047fef.json",
+      "questionCount": 90
+    },
+    {
+      "id": "builtin_zhiyi_d21ac045576b",
+      "name": "执医 · 临床 · 血液系统疾病 · 血液系统疾病超纲-3",
+      "file": "banks/builtin_zhiyi_d21ac045576b.json",
+      "questionCount": 3
+    },
+    {
+      "id": "builtin_zhiyi_edc60070a55c",
+      "name": "执医 · 临床 · 血液系统疾病 · 贫血-122",
+      "file": "banks/builtin_zhiyi_edc60070a55c.json",
+      "questionCount": 122
+    },
+    {
+      "id": "builtin_zhiyi_16b0eb772d78",
+      "name": "执医 · 临床 · 血液系统疾病 · 输血-81",
+      "file": "banks/builtin_zhiyi_16b0eb772d78.json",
+      "questionCount": 81
+    },
+    {
+      "id": "builtin_zhiyi_34511699199f",
+      "name": "执医 · 临床 · 血液系统疾病 · 骨髓增生异常综合征-17",
+      "file": "banks/builtin_zhiyi_34511699199f.json",
+      "questionCount": 17
+    },
+    {
+      "id": "builtin_zhiyi_2c66c14329d3",
+      "name": "执医 · 临床 · 运动系统疾病 · 上肢骨折-52",
+      "file": "banks/builtin_zhiyi_2c66c14329d3.json",
+      "questionCount": 52
+    },
+    {
+      "id": "builtin_zhiyi_c32a70ad41e8",
+      "name": "执医 · 临床 · 运动系统疾病 · 下肢骨折-78",
+      "file": "banks/builtin_zhiyi_c32a70ad41e8.json",
+      "questionCount": 78
+    },
+    {
+      "id": "builtin_zhiyi_dfb62460b34b",
+      "name": "执医 · 临床 · 运动系统疾病 · 关节脱位损伤-56",
+      "file": "banks/builtin_zhiyi_dfb62460b34b.json",
+      "questionCount": 56
+    },
+    {
+      "id": "builtin_zhiyi_50fce1288cd8",
+      "name": "执医 · 临床 · 运动系统疾病 · 周围神经损伤-31",
+      "file": "banks/builtin_zhiyi_50fce1288cd8.json",
+      "questionCount": 31
+    },
+    {
+      "id": "builtin_zhiyi_ff3a2663a84d",
+      "name": "执医 · 临床 · 运动系统疾病 · 手外伤-13",
+      "file": "banks/builtin_zhiyi_ff3a2663a84d.json",
+      "questionCount": 13
+    },
+    {
+      "id": "builtin_zhiyi_cad81dc9219b",
+      "name": "执医 · 临床 · 运动系统疾病 · 脊柱脊髓损伤与骨盆骨折-38",
+      "file": "banks/builtin_zhiyi_cad81dc9219b.json",
+      "questionCount": 38
+    },
+    {
+      "id": "builtin_zhiyi_94fe17371b1d",
+      "name": "执医 · 临床 · 运动系统疾病 · 运动系统慢性损伤-87",
+      "file": "banks/builtin_zhiyi_94fe17371b1d.json",
+      "questionCount": 87
+    },
+    {
+      "id": "builtin_zhiyi_d6cd91eb3d13",
+      "name": "执医 · 临床 · 运动系统疾病 · 运动系统疾病超纲-3",
+      "file": "banks/builtin_zhiyi_d6cd91eb3d13.json",
+      "questionCount": 3
+    },
+    {
+      "id": "builtin_zhiyi_aac789103f76",
+      "name": "执医 · 临床 · 运动系统疾病 · 非化脓性关节炎-21",
+      "file": "banks/builtin_zhiyi_aac789103f76.json",
+      "questionCount": 21
+    },
+    {
+      "id": "builtin_zhiyi_fa0fe580b823",
+      "name": "执医 · 临床 · 运动系统疾病 · 骨关节感染-29",
+      "file": "banks/builtin_zhiyi_fa0fe580b823.json",
+      "questionCount": 29
+    },
+    {
+      "id": "builtin_zhiyi_d1e4bec60108",
+      "name": "执医 · 临床 · 运动系统疾病 · 骨关节结核-18",
+      "file": "banks/builtin_zhiyi_d1e4bec60108.json",
+      "questionCount": 18
+    },
+    {
+      "id": "builtin_zhiyi_8ff0f0838b7e",
+      "name": "执医 · 临床 · 运动系统疾病 · 骨肿瘤-42",
+      "file": "banks/builtin_zhiyi_8ff0f0838b7e.json",
+      "questionCount": 42
+    },
+    {
+      "id": "builtin_zhiyi_7163428c2c9f",
+      "name": "执医 · 临床 · 运动系统疾病 · 骨质概论-66",
+      "file": "banks/builtin_zhiyi_7163428c2c9f.json",
+      "questionCount": 66
+    },
+    {
+      "id": "builtin_zhiyi_d69e4e4ef6f7",
+      "name": "执医 · 临床 · 风湿免疫性疾病 · 抗磷脂综合征-7",
+      "file": "banks/builtin_zhiyi_d69e4e4ef6f7.json",
+      "questionCount": 7
+    },
+    {
+      "id": "builtin_zhiyi_35fe1ca49a87",
+      "name": "执医 · 临床 · 风湿免疫性疾病 · 类风湿关节炎-43",
+      "file": "banks/builtin_zhiyi_35fe1ca49a87.json",
+      "questionCount": 43
+    },
+    {
+      "id": "builtin_zhiyi_2cf9475cf0f9",
+      "name": "执医 · 临床 · 风湿免疫性疾病 · 系统性红斑狼疮-46",
+      "file": "banks/builtin_zhiyi_2cf9475cf0f9.json",
+      "questionCount": 46
+    },
+    {
+      "id": "builtin_zhiyi_a2d2aab7c6d4",
+      "name": "执医 · 临床 · 风湿免疫性疾病 · 脊柱关节炎-28",
+      "file": "banks/builtin_zhiyi_a2d2aab7c6d4.json",
+      "questionCount": 28
+    },
+    {
+      "id": "builtin_zhiyi_919f80a542cb",
+      "name": "执医 · 临床 · 风湿免疫性疾病 · 风湿免疫性疾病总论-16",
+      "file": "banks/builtin_zhiyi_919f80a542cb.json",
+      "questionCount": 16
+    },
+    {
+      "id": "builtin_zhiyi_5e848fba8995",
+      "name": "执医 · 临床 · 风湿免疫性疾病 · 风湿免疫性疾病超纲-2",
+      "file": "banks/builtin_zhiyi_5e848fba8995.json",
+      "questionCount": 2
+    },
+    {
+      "id": "builtin_zhiyi_c46f1fa46c86",
+      "name": "执医 · 临床 · 风湿免疫性疾病 · 骨关节炎-11",
+      "file": "banks/builtin_zhiyi_c46f1fa46c86.json",
+      "questionCount": 11
+    },
+    {
+      "id": "builtin_zhiyi_6834019ded9a",
+      "name": "执医 · 临床 · 风湿免疫性疾病 · 高尿酸血症-10",
+      "file": "banks/builtin_zhiyi_6834019ded9a.json",
+      "questionCount": 10
+    },
+    {
+      "id": "builtin_zhiyi_82ddfd280663",
+      "name": "执医 · 人文 · 医学人文概论-18",
+      "file": "banks/builtin_zhiyi_82ddfd280663.json",
+      "questionCount": 18
+    },
+    {
+      "id": "builtin_zhiyi_1d1cbc9197e9",
+      "name": "执医 · 伦理 · 临床诊疗伦理-69",
+      "file": "banks/builtin_zhiyi_1d1cbc9197e9.json",
+      "questionCount": 69
+    },
+    {
+      "id": "builtin_zhiyi_352d4c927951",
+      "name": "执医 · 伦理 · 公共卫生伦理-19",
+      "file": "banks/builtin_zhiyi_352d4c927951.json",
+      "questionCount": 19
+    },
+    {
+      "id": "builtin_zhiyi_3e9243b2ae36",
+      "name": "执医 · 伦理 · 医学伦理原则-35",
+      "file": "banks/builtin_zhiyi_3e9243b2ae36.json",
+      "questionCount": 35
+    },
+    {
+      "id": "builtin_zhiyi_ff22bf2ae3f3",
+      "name": "执医 · 伦理 · 医学伦理学概论-32",
+      "file": "banks/builtin_zhiyi_ff22bf2ae3f3.json",
+      "questionCount": 32
+    },
+    {
+      "id": "builtin_zhiyi_d2c9f226fe1c",
+      "name": "执医 · 伦理 · 医学伦理学超纲-4",
+      "file": "banks/builtin_zhiyi_d2c9f226fe1c.json",
+      "questionCount": 4
+    },
+    {
+      "id": "builtin_zhiyi_2defb73f58d5",
+      "name": "执医 · 伦理 · 医学伦理素质-10",
+      "file": "banks/builtin_zhiyi_2defb73f58d5.json",
+      "questionCount": 10
+    },
+    {
+      "id": "builtin_zhiyi_10d25cd74c5b",
+      "name": "执医 · 伦理 · 医学新技术伦理-23",
+      "file": "banks/builtin_zhiyi_10d25cd74c5b.json",
+      "questionCount": 23
+    },
+    {
+      "id": "builtin_zhiyi_0e936c24c9d5",
+      "name": "执医 · 伦理 · 医学科研伦理-31",
+      "file": "banks/builtin_zhiyi_0e936c24c9d5.json",
+      "questionCount": 31
+    },
+    {
+      "id": "builtin_zhiyi_e49ed7554e47",
+      "name": "执医 · 伦理 · 医疗人际关系伦理-45",
+      "file": "banks/builtin_zhiyi_e49ed7554e47.json",
+      "questionCount": 45
+    },
+    {
+      "id": "builtin_zhiyi_32b3a314fabd",
+      "name": "执医 · 伦理 · 安宁疗护伦理-21",
+      "file": "banks/builtin_zhiyi_32b3a314fabd.json",
+      "questionCount": 21
+    },
+    {
+      "id": "builtin_zhiyi_7dfe6eabc325",
+      "name": "执医 · 卫生法 · 中医药法-29",
+      "file": "banks/builtin_zhiyi_7dfe6eabc325.json",
+      "questionCount": 29
+    },
+    {
+      "id": "builtin_zhiyi_46f639863a4a",
+      "name": "执医 · 卫生法 · 人体器官移植条例-8",
+      "file": "banks/builtin_zhiyi_46f639863a4a.json",
+      "questionCount": 8
+    },
+    {
+      "id": "builtin_zhiyi_f727385bbc95",
+      "name": "执医 · 卫生法 · 传染病防治法-42",
+      "file": "banks/builtin_zhiyi_f727385bbc95.json",
+      "questionCount": 42
+    },
+    {
+      "id": "builtin_zhiyi_c103075973bf",
+      "name": "执医 · 卫生法 · 医师法-63",
+      "file": "banks/builtin_zhiyi_c103075973bf.json",
+      "questionCount": 63
+    },
+    {
+      "id": "builtin_zhiyi_7b0e722bf1b6",
+      "name": "执医 · 卫生法 · 医疗事故处理条例-19",
+      "file": "banks/builtin_zhiyi_7b0e722bf1b6.json",
+      "questionCount": 19
+    },
+    {
+      "id": "builtin_zhiyi_633834fb2658",
+      "name": "执医 · 卫生法 · 医疗废物管理条例-8",
+      "file": "banks/builtin_zhiyi_633834fb2658.json",
+      "questionCount": 8
+    },
+    {
+      "id": "builtin_zhiyi_76c564055356",
+      "name": "执医 · 卫生法 · 医疗损害责任-9",
+      "file": "banks/builtin_zhiyi_76c564055356.json",
+      "questionCount": 9
+    },
+    {
+      "id": "builtin_zhiyi_767f32e83e87",
+      "name": "执医 · 卫生法 · 医疗机构管理条例-15",
+      "file": "banks/builtin_zhiyi_767f32e83e87.json",
+      "questionCount": 15
+    },
+    {
+      "id": "builtin_zhiyi_8918a5d7af1f",
+      "name": "执医 · 卫生法 · 医疗纠纷处理条例-16",
+      "file": "banks/builtin_zhiyi_8918a5d7af1f.json",
+      "questionCount": 16
+    },
+    {
+      "id": "builtin_zhiyi_39015dca11b7",
+      "name": "执医 · 卫生法 · 卫生法基础知识-6",
+      "file": "banks/builtin_zhiyi_39015dca11b7.json",
+      "questionCount": 6
+    },
+    {
+      "id": "builtin_zhiyi_5634c80bd3aa",
+      "name": "执医 · 卫生法 · 卫生法超纲-3",
+      "file": "banks/builtin_zhiyi_5634c80bd3aa.json",
+      "questionCount": 3
+    },
+    {
+      "id": "builtin_zhiyi_0607a996560e",
+      "name": "执医 · 卫生法 · 基本医疗卫生与健康促进法-9",
+      "file": "banks/builtin_zhiyi_0607a996560e.json",
+      "questionCount": 9
+    },
+    {
+      "id": "builtin_zhiyi_f67e72ab34a7",
+      "name": "执医 · 卫生法 · 处方管理办法-24",
+      "file": "banks/builtin_zhiyi_f67e72ab34a7.json",
+      "questionCount": 24
+    },
+    {
+      "id": "builtin_zhiyi_640a9fcd78df",
+      "name": "执医 · 卫生法 · 抗菌药物管理办法-16",
+      "file": "banks/builtin_zhiyi_640a9fcd78df.json",
+      "questionCount": 16
+    },
+    {
+      "id": "builtin_zhiyi_46cdec36a077",
+      "name": "执医 · 卫生法 · 放射诊疗管理规定-8",
+      "file": "banks/builtin_zhiyi_46cdec36a077.json",
+      "questionCount": 8
+    },
+    {
+      "id": "builtin_zhiyi_3f331c8285db",
+      "name": "执医 · 卫生法 · 母婴保健办法-20",
+      "file": "banks/builtin_zhiyi_3f331c8285db.json",
+      "questionCount": 20
+    },
+    {
+      "id": "builtin_zhiyi_3ff393bcc4a4",
+      "name": "执医 · 卫生法 · 献血法-12",
+      "file": "banks/builtin_zhiyi_3ff393bcc4a4.json",
+      "questionCount": 12
+    },
+    {
+      "id": "builtin_zhiyi_f838712eba3b",
+      "name": "执医 · 卫生法 · 用血管理办法-21",
+      "file": "banks/builtin_zhiyi_f838712eba3b.json",
+      "questionCount": 21
+    },
+    {
+      "id": "builtin_zhiyi_07e3d3974dd3",
+      "name": "执医 · 卫生法 · 疫苗管理法-17",
+      "file": "banks/builtin_zhiyi_07e3d3974dd3.json",
+      "questionCount": 17
+    },
+    {
+      "id": "builtin_zhiyi_a877da3b9079",
+      "name": "执医 · 卫生法 · 突发公共卫生事件应急条例-10",
+      "file": "banks/builtin_zhiyi_a877da3b9079.json",
+      "questionCount": 10
+    },
+    {
+      "id": "builtin_zhiyi_1908e4b7d2b6",
+      "name": "执医 · 卫生法 · 精神卫生法-17",
+      "file": "banks/builtin_zhiyi_1908e4b7d2b6.json",
+      "questionCount": 17
+    },
+    {
+      "id": "builtin_zhiyi_962f915dc4f0",
+      "name": "执医 · 卫生法 · 职业病防治法-5",
+      "file": "banks/builtin_zhiyi_962f915dc4f0.json",
+      "questionCount": 5
+    },
+    {
+      "id": "builtin_zhiyi_9d667fefce2d",
+      "name": "执医 · 卫生法 · 艾滋病防治条例-7",
+      "file": "banks/builtin_zhiyi_9d667fefce2d.json",
+      "questionCount": 7
+    },
+    {
+      "id": "builtin_zhiyi_407fe2beb608",
+      "name": "执医 · 卫生法 · 药品不良反应管理办法-7",
+      "file": "banks/builtin_zhiyi_407fe2beb608.json",
+      "questionCount": 7
+    },
+    {
+      "id": "builtin_zhiyi_db39f9943021",
+      "name": "执医 · 卫生法 · 药品管理法-25",
+      "file": "banks/builtin_zhiyi_db39f9943021.json",
+      "questionCount": 25
+    },
+    {
+      "id": "builtin_zhiyi_2a879009ea84",
+      "name": "执医 · 卫生法 · 麻醉精神药品管理条例-15",
+      "file": "banks/builtin_zhiyi_2a879009ea84.json",
+      "questionCount": 15
+    },
+    {
+      "id": "builtin_zhiyi_60252b79fda9",
+      "name": "执医 · 基础 · 免疫 · 主要组织相容性复合体-6",
+      "file": "banks/builtin_zhiyi_60252b79fda9.json",
+      "questionCount": 6
+    },
+    {
+      "id": "builtin_zhiyi_a6a20136ebb6",
+      "name": "执医 · 基础 · 免疫 · 免疫器官-6",
+      "file": "banks/builtin_zhiyi_a6a20136ebb6.json",
+      "questionCount": 6
+    },
+    {
+      "id": "builtin_zhiyi_9a3cd01b6b0b",
+      "name": "执医 · 基础 · 免疫 · 免疫应答-6",
+      "file": "banks/builtin_zhiyi_9a3cd01b6b0b.json",
+      "questionCount": 6
+    },
+    {
+      "id": "builtin_zhiyi_d41987dca54a",
+      "name": "执医 · 基础 · 免疫 · 免疫技术-3",
+      "file": "banks/builtin_zhiyi_d41987dca54a.json",
+      "questionCount": 3
+    },
+    {
+      "id": "builtin_zhiyi_59e3abb8110f",
+      "name": "执医 · 基础 · 免疫 · 免疫球蛋白-16",
+      "file": "banks/builtin_zhiyi_59e3abb8110f.json",
+      "questionCount": 16
+    },
+    {
+      "id": "builtin_zhiyi_5df76bcf4e42",
+      "name": "执医 · 基础 · 免疫 · 免疫细胞-27",
+      "file": "banks/builtin_zhiyi_5df76bcf4e42.json",
+      "questionCount": 27
+    },
+    {
+      "id": "builtin_zhiyi_da2826697cf6",
+      "name": "执医 · 基础 · 免疫 · 免疫绪论-3",
+      "file": "banks/builtin_zhiyi_da2826697cf6.json",
+      "questionCount": 3
+    },
+    {
+      "id": "builtin_zhiyi_3e11bc1abb44",
+      "name": "执医 · 基础 · 免疫 · 免疫缺陷病-9",
+      "file": "banks/builtin_zhiyi_3e11bc1abb44.json",
+      "questionCount": 9
+    },
+    {
+      "id": "builtin_zhiyi_8d9f5d73c343",
+      "name": "执医 · 基础 · 免疫 · 免疫耐受-1",
+      "file": "banks/builtin_zhiyi_8d9f5d73c343.json",
+      "questionCount": 1
+    },
+    {
+      "id": "builtin_zhiyi_937d0ca2b6c0",
+      "name": "执医 · 基础 · 免疫 · 免疫超纲-1",
+      "file": "banks/builtin_zhiyi_937d0ca2b6c0.json",
+      "questionCount": 1
+    },
+    {
+      "id": "builtin_zhiyi_4ecebbda72cb",
+      "name": "执医 · 基础 · 免疫 · 免疫防治-1",
+      "file": "banks/builtin_zhiyi_4ecebbda72cb.json",
+      "questionCount": 1
+    },
+    {
+      "id": "builtin_zhiyi_18fb38e69251",
+      "name": "执医 · 基础 · 免疫 · 感染免疫-2",
+      "file": "banks/builtin_zhiyi_18fb38e69251.json",
+      "questionCount": 2
+    },
+    {
+      "id": "builtin_zhiyi_89678a42bc81",
+      "name": "执医 · 基础 · 免疫 · 抗原-8",
+      "file": "banks/builtin_zhiyi_89678a42bc81.json",
+      "questionCount": 8
+    },
+    {
+      "id": "builtin_zhiyi_f87570718aad",
+      "name": "执医 · 基础 · 免疫 · 移植免疫-6",
+      "file": "banks/builtin_zhiyi_f87570718aad.json",
+      "questionCount": 6
+    },
+    {
+      "id": "builtin_zhiyi_90983f380b9b",
+      "name": "执医 · 基础 · 免疫 · 细胞因子-5",
+      "file": "banks/builtin_zhiyi_90983f380b9b.json",
+      "questionCount": 5
+    },
+    {
+      "id": "builtin_zhiyi_628e721f07ce",
+      "name": "执医 · 基础 · 免疫 · 肿瘤免疫-7",
+      "file": "banks/builtin_zhiyi_628e721f07ce.json",
+      "questionCount": 7
+    },
+    {
+      "id": "builtin_zhiyi_f8182214b761",
+      "name": "执医 · 基础 · 免疫 · 自身免疫-4",
+      "file": "banks/builtin_zhiyi_f8182214b761.json",
+      "questionCount": 4
+    },
+    {
+      "id": "builtin_zhiyi_77aeecfc51fa",
+      "name": "执医 · 基础 · 免疫 · 补体系统-7",
+      "file": "banks/builtin_zhiyi_77aeecfc51fa.json",
+      "questionCount": 7
+    },
+    {
+      "id": "builtin_zhiyi_3a3be5048cc2",
+      "name": "执医 · 基础 · 免疫 · 超敏反应-31",
+      "file": "banks/builtin_zhiyi_3a3be5048cc2.json",
+      "questionCount": 31
+    },
+    {
+      "id": "builtin_zhiyi_9a62e988ce1c",
+      "name": "执医 · 基础 · 微生物 · 其他病毒-2",
+      "file": "banks/builtin_zhiyi_9a62e988ce1c.json",
+      "questionCount": 2
+    },
+    {
+      "id": "builtin_zhiyi_048379b0a228",
+      "name": "执医 · 基础 · 微生物 · 其他细菌-6",
+      "file": "banks/builtin_zhiyi_048379b0a228.json",
+      "questionCount": 6
+    },
+    {
+      "id": "builtin_zhiyi_b0003c239c88",
+      "name": "执医 · 基础 · 微生物 · 分枝杆菌-9",
+      "file": "banks/builtin_zhiyi_b0003c239c88.json",
+      "questionCount": 9
+    },
+    {
+      "id": "builtin_zhiyi_36ebbeaf5217",
+      "name": "执医 · 基础 · 微生物 · 动物源性细菌-1",
+      "file": "banks/builtin_zhiyi_36ebbeaf5217.json",
+      "questionCount": 1
+    },
+    {
+      "id": "builtin_zhiyi_581493b5ddfd",
+      "name": "执医 · 基础 · 微生物 · 厌氧性细菌-4",
+      "file": "banks/builtin_zhiyi_581493b5ddfd.json",
+      "questionCount": 4
+    },
+    {
+      "id": "builtin_zhiyi_a3dffb321172",
+      "name": "执医 · 基础 · 微生物 · 呼吸道病毒-7",
+      "file": "banks/builtin_zhiyi_a3dffb321172.json",
+      "questionCount": 7
+    },
+    {
+      "id": "builtin_zhiyi_dd5476462342",
+      "name": "执医 · 基础 · 微生物 · 噬菌体-1",
+      "file": "banks/builtin_zhiyi_dd5476462342.json",
+      "questionCount": 1
+    },
+    {
+      "id": "builtin_zhiyi_ff825e0c1990",
+      "name": "执医 · 基础 · 微生物 · 弧菌-4",
+      "file": "banks/builtin_zhiyi_ff825e0c1990.json",
+      "questionCount": 4
+    },
+    {
+      "id": "builtin_zhiyi_189386836408",
+      "name": "执医 · 基础 · 微生物 · 微生物超纲-2",
+      "file": "banks/builtin_zhiyi_189386836408.json",
+      "questionCount": 2
+    },
+    {
+      "id": "builtin_zhiyi_97f6306d0c76",
+      "name": "执医 · 基础 · 微生物 · 支原体-5",
+      "file": "banks/builtin_zhiyi_97f6306d0c76.json",
+      "questionCount": 5
+    },
+    {
+      "id": "builtin_zhiyi_34636f90fe38",
+      "name": "执医 · 基础 · 微生物 · 消毒灭菌-3",
+      "file": "banks/builtin_zhiyi_34636f90fe38.json",
+      "questionCount": 3
+    },
+    {
+      "id": "builtin_zhiyi_b1c73dd9eb88",
+      "name": "执医 · 基础 · 微生物 · 疱疹病毒-6",
+      "file": "banks/builtin_zhiyi_b1c73dd9eb88.json",
+      "questionCount": 6
+    },
+    {
+      "id": "builtin_zhiyi_5517de666c4b",
+      "name": "执医 · 基础 · 微生物 · 病原性球菌-19",
+      "file": "banks/builtin_zhiyi_5517de666c4b.json",
+      "questionCount": 19
+    },
+    {
+      "id": "builtin_zhiyi_981b9e85610f",
+      "name": "执医 · 基础 · 微生物 · 病毒-3",
+      "file": "banks/builtin_zhiyi_981b9e85610f.json",
+      "questionCount": 3
+    },
+    {
+      "id": "builtin_zhiyi_af0898d694e1",
+      "name": "执医 · 基础 · 微生物 · 病毒感染免疫-4",
+      "file": "banks/builtin_zhiyi_af0898d694e1.json",
+      "questionCount": 4
+    },
+    {
+      "id": "builtin_zhiyi_dd7ff1bd67c8",
+      "name": "执医 · 基础 · 微生物 · 真菌-6",
+      "file": "banks/builtin_zhiyi_dd7ff1bd67c8.json",
+      "questionCount": 6
+    },
+    {
+      "id": "builtin_zhiyi_d0806987b2df",
+      "name": "执医 · 基础 · 微生物 · 立克次体-1",
+      "file": "banks/builtin_zhiyi_d0806987b2df.json",
+      "questionCount": 1
+    },
+    {
+      "id": "builtin_zhiyi_1eba6c826c3f",
+      "name": "执医 · 基础 · 微生物 · 细菌形态结构-13",
+      "file": "banks/builtin_zhiyi_1eba6c826c3f.json",
+      "questionCount": 13
+    },
+    {
+      "id": "builtin_zhiyi_8ef34452cbd2",
+      "name": "执医 · 基础 · 微生物 · 细菌感染免疫-7",
+      "file": "banks/builtin_zhiyi_8ef34452cbd2.json",
+      "questionCount": 7
+    },
+    {
+      "id": "builtin_zhiyi_8de7cc913afa",
+      "name": "执医 · 基础 · 微生物 · 细菌生理-4",
+      "file": "banks/builtin_zhiyi_8de7cc913afa.json",
+      "questionCount": 4
+    },
+    {
+      "id": "builtin_zhiyi_d69314839558",
+      "name": "执医 · 基础 · 微生物 · 细菌遗传变异-1",
+      "file": "banks/builtin_zhiyi_d69314839558.json",
+      "questionCount": 1
+    },
+    {
+      "id": "builtin_zhiyi_d401869089f1",
+      "name": "执医 · 基础 · 微生物 · 肝炎病毒-13",
+      "file": "banks/builtin_zhiyi_d401869089f1.json",
+      "questionCount": 13
+    },
+    {
+      "id": "builtin_zhiyi_b96d0640096f",
+      "name": "执医 · 基础 · 微生物 · 肠道杆菌-6",
+      "file": "banks/builtin_zhiyi_b96d0640096f.json",
+      "questionCount": 6
+    },
+    {
+      "id": "builtin_zhiyi_205b2ceb7426",
+      "name": "执医 · 基础 · 微生物 · 肠道病毒-2",
+      "file": "banks/builtin_zhiyi_205b2ceb7426.json",
+      "questionCount": 2
+    },
+    {
+      "id": "builtin_zhiyi_4e3638612ee8",
+      "name": "执医 · 基础 · 微生物 · 螺旋体-1",
+      "file": "banks/builtin_zhiyi_4e3638612ee8.json",
+      "questionCount": 1
+    },
+    {
+      "id": "builtin_zhiyi_35cfd4feb195",
+      "name": "执医 · 基础 · 微生物 · 螺旋菌属-1",
+      "file": "banks/builtin_zhiyi_35cfd4feb195.json",
+      "questionCount": 1
+    },
+    {
+      "id": "builtin_zhiyi_9df05782f686",
+      "name": "执医 · 基础 · 微生物 · 衣原体-3",
+      "file": "banks/builtin_zhiyi_9df05782f686.json",
+      "questionCount": 3
+    },
+    {
+      "id": "builtin_zhiyi_c9b6f6f2afb6",
+      "name": "执医 · 基础 · 微生物 · 逆转录病毒-1",
+      "file": "banks/builtin_zhiyi_c9b6f6f2afb6.json",
+      "questionCount": 1
+    },
+    {
+      "id": "builtin_zhiyi_23af093f61b5",
+      "name": "执医 · 基础 · 心理 · 医学心理学总论-16",
+      "file": "banks/builtin_zhiyi_23af093f61b5.json",
+      "questionCount": 16
+    },
+    {
+      "id": "builtin_zhiyi_5a533f3c1d30",
+      "name": "执医 · 基础 · 心理 · 医学心理学超纲-3",
+      "file": "banks/builtin_zhiyi_5a533f3c1d30.json",
+      "questionCount": 3
+    },
+    {
+      "id": "builtin_zhiyi_b1eba9a00a67",
+      "name": "执医 · 基础 · 心理 · 医患关系与医患沟通-38",
+      "file": "banks/builtin_zhiyi_b1eba9a00a67.json",
+      "questionCount": 38
+    },
+    {
+      "id": "builtin_zhiyi_156cc692cd7a",
+      "name": "执医 · 基础 · 心理 · 医生个人心理能力-66",
+      "file": "banks/builtin_zhiyi_156cc692cd7a.json",
+      "questionCount": 66
+    },
+    {
+      "id": "builtin_zhiyi_723ebfd7a05e",
+      "name": "执医 · 基础 · 心理 · 心理健康-17",
+      "file": "banks/builtin_zhiyi_723ebfd7a05e.json",
+      "questionCount": 17
+    },
+    {
+      "id": "builtin_zhiyi_1445d2221b19",
+      "name": "执医 · 基础 · 心理 · 心理应激与心身疾病-40",
+      "file": "banks/builtin_zhiyi_1445d2221b19.json",
+      "questionCount": 40
+    },
+    {
+      "id": "builtin_zhiyi_1e50bd8e3fab",
+      "name": "执医 · 基础 · 心理 · 心理治疗与心理咨询-71",
+      "file": "banks/builtin_zhiyi_1e50bd8e3fab.json",
+      "questionCount": 71
+    },
+    {
+      "id": "builtin_zhiyi_20d2aaae1420",
+      "name": "执医 · 基础 · 心理 · 心理评估-45",
+      "file": "banks/builtin_zhiyi_20d2aaae1420.json",
+      "questionCount": 45
+    },
+    {
+      "id": "builtin_zhiyi_dc61bb622481",
+      "name": "执医 · 基础 · 心理 · 患者心理问题-28",
+      "file": "banks/builtin_zhiyi_dc61bb622481.json",
+      "questionCount": 28
+    },
+    {
+      "id": "builtin_zhiyi_d4d59d449230",
+      "name": "执医 · 基础 · 生化 · 信息转导-10",
+      "file": "banks/builtin_zhiyi_d4d59d449230.json",
+      "questionCount": 10
+    },
+    {
+      "id": "builtin_zhiyi_bbcec615a85b",
+      "name": "执医 · 基础 · 生化 · 基因表达调控-13",
+      "file": "banks/builtin_zhiyi_bbcec615a85b.json",
+      "questionCount": 13
+    },
+    {
+      "id": "builtin_zhiyi_ab543a3c6159",
+      "name": "执医 · 基础 · 生化 · 核苷酸代谢-8",
+      "file": "banks/builtin_zhiyi_ab543a3c6159.json",
+      "questionCount": 8
+    },
+    {
+      "id": "builtin_zhiyi_c5fd576c2de0",
+      "name": "执医 · 基础 · 生化 · 核酸结构功能-19",
+      "file": "banks/builtin_zhiyi_c5fd576c2de0.json",
+      "questionCount": 19
+    },
+    {
+      "id": "builtin_zhiyi_c729db3d0a09",
+      "name": "执医 · 基础 · 生化 · 氨基酸代谢-32",
+      "file": "banks/builtin_zhiyi_c729db3d0a09.json",
+      "questionCount": 32
+    },
+    {
+      "id": "builtin_zhiyi_8288f8994eb1",
+      "name": "执医 · 基础 · 生化 · 生物氧化-24",
+      "file": "banks/builtin_zhiyi_8288f8994eb1.json",
+      "questionCount": 24
+    },
+    {
+      "id": "builtin_zhiyi_1a37a59b6607",
+      "name": "执医 · 基础 · 生化 · 癌基因与抑癌基因-7",
+      "file": "banks/builtin_zhiyi_1a37a59b6607.json",
+      "questionCount": 7
+    },
+    {
+      "id": "builtin_zhiyi_ea4617085ba4",
+      "name": "执医 · 基础 · 生化 · 糖代谢-37",
+      "file": "banks/builtin_zhiyi_ea4617085ba4.json",
+      "questionCount": 37
+    },
+    {
+      "id": "builtin_zhiyi_ad5e65e0a928",
+      "name": "执医 · 基础 · 生化 · 维生素-12",
+      "file": "banks/builtin_zhiyi_ad5e65e0a928.json",
+      "questionCount": 12
+    },
+    {
+      "id": "builtin_zhiyi_f74dec7d316e",
+      "name": "执医 · 基础 · 生化 · 肝生化-17",
+      "file": "banks/builtin_zhiyi_f74dec7d316e.json",
+      "questionCount": 17
+    },
+    {
+      "id": "builtin_zhiyi_840b06669f2f",
+      "name": "执医 · 基础 · 生化 · 脂代谢-35",
+      "file": "banks/builtin_zhiyi_840b06669f2f.json",
+      "questionCount": 35
+    },
+    {
+      "id": "builtin_zhiyi_2336a5edd529",
+      "name": "执医 · 基础 · 生化 · 蛋白质生物合成-8",
+      "file": "banks/builtin_zhiyi_2336a5edd529.json",
+      "questionCount": 8
+    },
+    {
+      "id": "builtin_zhiyi_f21e1abb4f9f",
+      "name": "执医 · 基础 · 生化 · 蛋白质结构功能-24",
+      "file": "banks/builtin_zhiyi_f21e1abb4f9f.json",
+      "questionCount": 24
+    },
+    {
+      "id": "builtin_zhiyi_668a403e5fe4",
+      "name": "执医 · 基础 · 生化 · 血液生化-6",
+      "file": "banks/builtin_zhiyi_668a403e5fe4.json",
+      "questionCount": 6
+    },
+    {
+      "id": "builtin_zhiyi_465bcba2940a",
+      "name": "执医 · 基础 · 生化 · 遗传信息传递-12",
+      "file": "banks/builtin_zhiyi_465bcba2940a.json",
+      "questionCount": 12
+    },
+    {
+      "id": "builtin_zhiyi_0768b481a566",
+      "name": "执医 · 基础 · 生化 · 酶-20",
+      "file": "banks/builtin_zhiyi_0768b481a566.json",
+      "questionCount": 20
+    },
+    {
+      "id": "builtin_zhiyi_e3075e0a1c72",
+      "name": "执医 · 基础 · 生化 · 重组DNA技术-11",
+      "file": "banks/builtin_zhiyi_e3075e0a1c72.json",
+      "questionCount": 11
+    },
+    {
+      "id": "builtin_zhiyi_bf1111678fa9",
+      "name": "执医 · 基础 · 生化 · 钙磷代谢-2",
+      "file": "banks/builtin_zhiyi_bf1111678fa9.json",
+      "questionCount": 2
+    },
+    {
+      "id": "builtin_zhiyi_a02bb8284eb9",
+      "name": "执医 · 基础 · 生理 · 代谢生理-24",
+      "file": "banks/builtin_zhiyi_a02bb8284eb9.json",
+      "questionCount": 24
+    },
+    {
+      "id": "builtin_zhiyi_94947653f762",
+      "name": "执医 · 基础 · 生理 · 内分泌生理-36",
+      "file": "banks/builtin_zhiyi_94947653f762.json",
+      "questionCount": 36
+    },
+    {
+      "id": "builtin_zhiyi_4866698051c1",
+      "name": "执医 · 基础 · 生理 · 呼吸系统生理-39",
+      "file": "banks/builtin_zhiyi_4866698051c1.json",
+      "questionCount": 39
+    },
+    {
+      "id": "builtin_zhiyi_5f2e9b18b5b8",
+      "name": "执医 · 基础 · 生理 · 心血管系统生理-72",
+      "file": "banks/builtin_zhiyi_5f2e9b18b5b8.json",
+      "questionCount": 72
+    },
+    {
+      "id": "builtin_zhiyi_c00271532e54",
+      "name": "执医 · 基础 · 生理 · 泌尿系统生理-27",
+      "file": "banks/builtin_zhiyi_c00271532e54.json",
+      "questionCount": 27
+    },
+    {
+      "id": "builtin_zhiyi_bb56458affab",
+      "name": "执医 · 基础 · 生理 · 消化系统生理-43",
+      "file": "banks/builtin_zhiyi_bb56458affab.json",
+      "questionCount": 43
+    },
+    {
+      "id": "builtin_zhiyi_418344ec2d08",
+      "name": "执医 · 基础 · 生理 · 生殖系统生理-39",
+      "file": "banks/builtin_zhiyi_418344ec2d08.json",
+      "questionCount": 39
+    },
+    {
+      "id": "builtin_zhiyi_df16c5c5e37c",
+      "name": "执医 · 基础 · 生理 · 生理绪论-9",
+      "file": "banks/builtin_zhiyi_df16c5c5e37c.json",
+      "questionCount": 9
+    },
+    {
+      "id": "builtin_zhiyi_73accff7a5b9",
+      "name": "执医 · 基础 · 生理 · 生理超纲-1",
+      "file": "banks/builtin_zhiyi_73accff7a5b9.json",
+      "questionCount": 1
+    },
+    {
+      "id": "builtin_zhiyi_082d04fa3504",
+      "name": "执医 · 基础 · 生理 · 神经系统生理-32",
+      "file": "banks/builtin_zhiyi_082d04fa3504.json",
+      "questionCount": 32
+    },
+    {
+      "id": "builtin_zhiyi_8c2d7a42dd30",
+      "name": "执医 · 基础 · 生理 · 细胞生理-34",
+      "file": "banks/builtin_zhiyi_8c2d7a42dd30.json",
+      "questionCount": 34
+    },
+    {
+      "id": "builtin_zhiyi_caa4133ffca7",
+      "name": "执医 · 基础 · 生理 · 血液系统生理-26",
+      "file": "banks/builtin_zhiyi_caa4133ffca7.json",
+      "questionCount": 26
+    },
+    {
+      "id": "builtin_zhiyi_7441eb6e6dfe",
+      "name": "执医 · 基础 · 病理 · 内分泌系统病理-11",
+      "file": "banks/builtin_zhiyi_7441eb6e6dfe.json",
+      "questionCount": 11
+    },
+    {
+      "id": "builtin_zhiyi_e34f1689836e",
+      "name": "执医 · 基础 · 病理 · 呼吸系统病理-29",
+      "file": "banks/builtin_zhiyi_e34f1689836e.json",
+      "questionCount": 29
+    },
+    {
+      "id": "builtin_zhiyi_2f6366daf18e",
+      "name": "执医 · 基础 · 病理 · 局部血液循环障碍-37",
+      "file": "banks/builtin_zhiyi_2f6366daf18e.json",
+      "questionCount": 37
+    },
+    {
+      "id": "builtin_zhiyi_d4c91c10567b",
+      "name": "执医 · 基础 · 病理 · 常见传染病病理-16",
+      "file": "banks/builtin_zhiyi_d4c91c10567b.json",
+      "questionCount": 16
+    },
+    {
+      "id": "builtin_zhiyi_1e8fcc3d0d9e",
+      "name": "执医 · 基础 · 病理 · 心血管系统病理-27",
+      "file": "banks/builtin_zhiyi_1e8fcc3d0d9e.json",
+      "questionCount": 27
+    },
+    {
+      "id": "builtin_zhiyi_40d4a24ca94d",
+      "name": "执医 · 基础 · 病理 · 性病病理-4",
+      "file": "banks/builtin_zhiyi_40d4a24ca94d.json",
+      "questionCount": 4
+    },
+    {
+      "id": "builtin_zhiyi_fe863631a026",
+      "name": "执医 · 基础 · 病理 · 泌尿系统病理-20",
+      "file": "banks/builtin_zhiyi_fe863631a026.json",
+      "questionCount": 20
+    },
+    {
+      "id": "builtin_zhiyi_f0f86b992608",
+      "name": "执医 · 基础 · 病理 · 消化系统病理-46",
+      "file": "banks/builtin_zhiyi_f0f86b992608.json",
+      "questionCount": 46
+    },
+    {
+      "id": "builtin_zhiyi_1d984749906b",
+      "name": "执医 · 基础 · 病理 · 炎症-32",
+      "file": "banks/builtin_zhiyi_1d984749906b.json",
+      "questionCount": 32
+    },
+    {
+      "id": "builtin_zhiyi_ad38e6bb877d",
+      "name": "执医 · 基础 · 病理 · 生殖系统病理-27",
+      "file": "banks/builtin_zhiyi_ad38e6bb877d.json",
+      "questionCount": 27
+    },
+    {
+      "id": "builtin_zhiyi_7de1c6d38119",
+      "name": "执医 · 基础 · 病理 · 肿瘤-46",
+      "file": "banks/builtin_zhiyi_7de1c6d38119.json",
+      "questionCount": 46
+    },
+    {
+      "id": "builtin_zhiyi_86f24e863f74",
+      "name": "执医 · 基础 · 病理 · 血液系统病理-5",
+      "file": "banks/builtin_zhiyi_86f24e863f74.json",
+      "questionCount": 5
+    },
+    {
+      "id": "builtin_zhiyi_25c48b4112ef",
+      "name": "执医 · 基础 · 病理 · 适应损伤修复-40",
+      "file": "banks/builtin_zhiyi_25c48b4112ef.json",
+      "questionCount": 40
+    },
+    {
+      "id": "builtin_zhiyi_0bd3c3191adb",
+      "name": "执医 · 基础 · 病生 · 休克-8",
+      "file": "banks/builtin_zhiyi_0bd3c3191adb.json",
+      "questionCount": 8
+    },
+    {
+      "id": "builtin_zhiyi_27e7e3d50fba",
+      "name": "执医 · 基础 · 病生 · 凝血平衡紊乱-8",
+      "file": "banks/builtin_zhiyi_27e7e3d50fba.json",
+      "questionCount": 8
+    },
+    {
+      "id": "builtin_zhiyi_63a3d3787d99",
+      "name": "执医 · 基础 · 病生 · 发热-9",
+      "file": "banks/builtin_zhiyi_63a3d3787d99.json",
+      "questionCount": 9
+    },
+    {
+      "id": "builtin_zhiyi_4a7614669c58",
+      "name": "执医 · 基础 · 病生 · 应激-7",
+      "file": "banks/builtin_zhiyi_4a7614669c58.json",
+      "questionCount": 7
+    },
+    {
+      "id": "builtin_zhiyi_0ab7c8d0ac93",
+      "name": "执医 · 基础 · 病生 · 心功能不全-18",
+      "file": "banks/builtin_zhiyi_0ab7c8d0ac93.json",
+      "questionCount": 18
+    },
+    {
+      "id": "builtin_zhiyi_73a0f180413b",
+      "name": "执医 · 基础 · 病生 · 水电解质代谢紊乱-14",
+      "file": "banks/builtin_zhiyi_73a0f180413b.json",
+      "questionCount": 14
+    },
+    {
+      "id": "builtin_zhiyi_e1453789c6ae",
+      "name": "执医 · 基础 · 病生 · 病理生理概论-5",
+      "file": "banks/builtin_zhiyi_e1453789c6ae.json",
+      "questionCount": 5
+    },
+    {
+      "id": "builtin_zhiyi_507d8b1bbae3",
+      "name": "执医 · 基础 · 病生 · 缺氧-16",
+      "file": "banks/builtin_zhiyi_507d8b1bbae3.json",
+      "questionCount": 16
+    },
+    {
+      "id": "builtin_zhiyi_45e1c2fc7a80",
+      "name": "执医 · 基础 · 病生 · 缺血-再灌注损伤-10",
+      "file": "banks/builtin_zhiyi_45e1c2fc7a80.json",
+      "questionCount": 10
+    },
+    {
+      "id": "builtin_zhiyi_e03bfd9d7281",
+      "name": "执医 · 基础 · 病生 · 肝功能不全-11",
+      "file": "banks/builtin_zhiyi_e03bfd9d7281.json",
+      "questionCount": 11
+    },
+    {
+      "id": "builtin_zhiyi_67ff88bc89f7",
+      "name": "执医 · 基础 · 病生 · 肺功能不全-13",
+      "file": "banks/builtin_zhiyi_67ff88bc89f7.json",
+      "questionCount": 13
+    },
+    {
+      "id": "builtin_zhiyi_710ac7e4835e",
+      "name": "执医 · 基础 · 病生 · 肾功能不全-13",
+      "file": "banks/builtin_zhiyi_710ac7e4835e.json",
+      "questionCount": 13
+    },
+    {
+      "id": "builtin_zhiyi_4ba901d9f18d",
+      "name": "执医 · 基础 · 病生 · 酸碱平衡紊乱-15",
+      "file": "banks/builtin_zhiyi_4ba901d9f18d.json",
+      "questionCount": 15
+    },
+    {
+      "id": "builtin_zhiyi_b04ab94e8eff",
+      "name": "执医 · 基础 · 药理 · M胆碱受体阻断药-14",
+      "file": "banks/builtin_zhiyi_b04ab94e8eff.json",
+      "questionCount": 14
+    },
+    {
+      "id": "builtin_zhiyi_9a4199c67a34",
+      "name": "执医 · 基础 · 药理 · β-内酰胺类抗生素-16",
+      "file": "banks/builtin_zhiyi_9a4199c67a34.json",
+      "questionCount": 16
+    },
+    {
+      "id": "builtin_zhiyi_144123177405",
+      "name": "执医 · 基础 · 药理 · 人工合成抗菌药-7",
+      "file": "banks/builtin_zhiyi_144123177405.json",
+      "questionCount": 7
+    },
+    {
+      "id": "builtin_zhiyi_a648fc8d6c64",
+      "name": "执医 · 基础 · 药理 · 利尿药-7",
+      "file": "banks/builtin_zhiyi_a648fc8d6c64.json",
+      "questionCount": 7
+    },
+    {
+      "id": "builtin_zhiyi_ef6feaa54f7b",
+      "name": "执医 · 基础 · 药理 · 呼吸系统疾病药-2",
+      "file": "banks/builtin_zhiyi_ef6feaa54f7b.json",
+      "questionCount": 2
+    },
+    {
+      "id": "builtin_zhiyi_330f9b84cbed",
+      "name": "执医 · 基础 · 药理 · 四环素类抗生素-2",
+      "file": "banks/builtin_zhiyi_330f9b84cbed.json",
+      "questionCount": 2
+    },
+    {
+      "id": "builtin_zhiyi_bc4f1a4f0df3",
+      "name": "执医 · 基础 · 药理 · 大环内酯类抗生素-6",
+      "file": "banks/builtin_zhiyi_bc4f1a4f0df3.json",
+      "questionCount": 6
+    },
+    {
+      "id": "builtin_zhiyi_ce721f656ba1",
+      "name": "执医 · 基础 · 药理 · 局麻药-6",
+      "file": "banks/builtin_zhiyi_ce721f656ba1.json",
+      "questionCount": 6
+    },
+    {
+      "id": "builtin_zhiyi_bffc2c53ad50",
+      "name": "执医 · 基础 · 药理 · 抗中枢神经系统退行性疾病药物-11",
+      "file": "banks/builtin_zhiyi_bffc2c53ad50.json",
+      "questionCount": 11
+    },
+    {
+      "id": "builtin_zhiyi_74040d5c4726",
+      "name": "执医 · 基础 · 药理 · 抗动脉粥样硬化药-8",
+      "file": "banks/builtin_zhiyi_74040d5c4726.json",
+      "questionCount": 8
+    },
+    {
+      "id": "builtin_zhiyi_44771d3af8fe",
+      "name": "执医 · 基础 · 药理 · 抗心律失常药-2",
+      "file": "banks/builtin_zhiyi_44771d3af8fe.json",
+      "questionCount": 2
+    },
+    {
+      "id": "builtin_zhiyi_972967175217",
+      "name": "执医 · 基础 · 药理 · 抗心绞痛药-8",
+      "file": "banks/builtin_zhiyi_972967175217.json",
+      "questionCount": 8
+    },
+    {
+      "id": "builtin_zhiyi_b32e1e9b3013",
+      "name": "执医 · 基础 · 药理 · 抗心衰药-7",
+      "file": "banks/builtin_zhiyi_b32e1e9b3013.json",
+      "questionCount": 7
+    },
+    {
+      "id": "builtin_zhiyi_d7c994538993",
+      "name": "执医 · 基础 · 药理 · 抗癌药-4",
+      "file": "banks/builtin_zhiyi_d7c994538993.json",
+      "questionCount": 4
+    },
+    {
+      "id": "builtin_zhiyi_48d161d20aa0",
+      "name": "执医 · 基础 · 药理 · 抗癫痫惊厥药-5",
+      "file": "banks/builtin_zhiyi_48d161d20aa0.json",
+      "questionCount": 5
+    },
+    {
+      "id": "builtin_zhiyi_6daa7cc75b63",
+      "name": "执医 · 基础 · 药理 · 抗真菌药-1",
+      "file": "banks/builtin_zhiyi_6daa7cc75b63.json",
+      "questionCount": 1
+    },
+    {
+      "id": "builtin_zhiyi_90c041a70be6",
+      "name": "执医 · 基础 · 药理 · 抗精神失常药-20",
+      "file": "banks/builtin_zhiyi_90c041a70be6.json",
+      "questionCount": 20
+    },
+    {
+      "id": "builtin_zhiyi_d56f158a7923",
+      "name": "执医 · 基础 · 药理 · 抗结核病药-4",
+      "file": "banks/builtin_zhiyi_d56f158a7923.json",
+      "questionCount": 4
+    },
+    {
+      "id": "builtin_zhiyi_6bd5fdc8f312",
+      "name": "执医 · 基础 · 药理 · 抗胆碱酯酶药和胆碱酯酶复活药-8",
+      "file": "banks/builtin_zhiyi_6bd5fdc8f312.json",
+      "questionCount": 8
+    },
+    {
+      "id": "builtin_zhiyi_f615a31b5bd8",
+      "name": "执医 · 基础 · 药理 · 抗高血压药-17",
+      "file": "banks/builtin_zhiyi_f615a31b5bd8.json",
+      "questionCount": 17
+    },
+    {
+      "id": "builtin_zhiyi_5676248e32a2",
+      "name": "执医 · 基础 · 药理 · 氨基糖苷类抗生素-3",
+      "file": "banks/builtin_zhiyi_5676248e32a2.json",
+      "questionCount": 3
+    },
+    {
+      "id": "builtin_zhiyi_7a8bf398e020",
+      "name": "执医 · 基础 · 药理 · 消化系统药物-13",
+      "file": "banks/builtin_zhiyi_7a8bf398e020.json",
+      "questionCount": 13
+    },
+    {
+      "id": "builtin_zhiyi_acfc686f00a0",
+      "name": "执医 · 基础 · 药理 · 甲状腺激素与抗甲状腺药-6",
+      "file": "banks/builtin_zhiyi_acfc686f00a0.json",
+      "questionCount": 6
+    },
+    {
+      "id": "builtin_zhiyi_652c9afe9c0a",
+      "name": "执医 · 基础 · 药理 · 组胺受体阻断药-1",
+      "file": "banks/builtin_zhiyi_652c9afe9c0a.json",
+      "questionCount": 1
+    },
+    {
+      "id": "builtin_zhiyi_eecc75137ff8",
+      "name": "执医 · 基础 · 药理 · 肾上腺皮质激素类药物-10",
+      "file": "banks/builtin_zhiyi_eecc75137ff8.json",
+      "questionCount": 10
+    },
+    {
+      "id": "builtin_zhiyi_bfbedd03bc28",
+      "name": "执医 · 基础 · 药理 · 肾上腺素受体激动药-10",
+      "file": "banks/builtin_zhiyi_bfbedd03bc28.json",
+      "questionCount": 10
+    },
+    {
+      "id": "builtin_zhiyi_2348ef384f7c",
+      "name": "执医 · 基础 · 药理 · 肾上腺素受体阻断药-6",
+      "file": "banks/builtin_zhiyi_2348ef384f7c.json",
+      "questionCount": 6
+    },
+    {
+      "id": "builtin_zhiyi_0d8dc7d8d8a7",
+      "name": "执医 · 基础 · 药理 · 胆碱受体激动药-3",
+      "file": "banks/builtin_zhiyi_0d8dc7d8d8a7.json",
+      "questionCount": 3
+    },
+    {
+      "id": "builtin_zhiyi_ed195a3e68bf",
+      "name": "执医 · 基础 · 药理 · 药物代谢动力学-12",
+      "file": "banks/builtin_zhiyi_ed195a3e68bf.json",
+      "questionCount": 12
+    },
+    {
+      "id": "builtin_zhiyi_fb181dd41f40",
+      "name": "执医 · 基础 · 药理 · 药物效应动力学-12",
+      "file": "banks/builtin_zhiyi_fb181dd41f40.json",
+      "questionCount": 12
+    },
+    {
+      "id": "builtin_zhiyi_11bf0e99bbe5",
+      "name": "执医 · 基础 · 药理 · 药理超纲-20",
+      "file": "banks/builtin_zhiyi_11bf0e99bbe5.json",
+      "questionCount": 20
+    },
+    {
+      "id": "builtin_zhiyi_f69867a1cebf",
+      "name": "执医 · 基础 · 药理 · 血液系统药物-10",
+      "file": "banks/builtin_zhiyi_f69867a1cebf.json",
+      "questionCount": 10
+    },
+    {
+      "id": "builtin_zhiyi_9384899a0b6c",
+      "name": "执医 · 基础 · 药理 · 解热镇痛抗炎药-8",
+      "file": "banks/builtin_zhiyi_9384899a0b6c.json",
+      "questionCount": 8
+    },
+    {
+      "id": "builtin_zhiyi_e07cf2475304",
+      "name": "执医 · 基础 · 药理 · 钙通道阻滞药-5",
+      "file": "banks/builtin_zhiyi_e07cf2475304.json",
+      "questionCount": 5
+    },
+    {
+      "id": "builtin_zhiyi_23461254c250",
+      "name": "执医 · 基础 · 药理 · 镇痛药-9",
+      "file": "banks/builtin_zhiyi_23461254c250.json",
+      "questionCount": 9
+    },
+    {
+      "id": "builtin_zhiyi_68a575d48fa0",
+      "name": "执医 · 基础 · 药理 · 镇静催眠药-12",
+      "file": "banks/builtin_zhiyi_68a575d48fa0.json",
+      "questionCount": 12
+    },
+    {
+      "id": "builtin_zhiyi_89e29862181e",
+      "name": "执医 · 基础 · 药理 · 降糖药-13",
+      "file": "banks/builtin_zhiyi_89e29862181e.json",
+      "questionCount": 13
+    },
+    {
+      "id": "builtin_zhiyi_de19c9d749f7",
+      "name": "执医 · 基础 · 解剖 · 内分泌系统解剖-1",
+      "file": "banks/builtin_zhiyi_de19c9d749f7.json",
+      "questionCount": 1
+    },
+    {
+      "id": "builtin_zhiyi_baa4d8328b3f",
+      "name": "执医 · 基础 · 解剖 · 呼吸系统解剖-16",
+      "file": "banks/builtin_zhiyi_baa4d8328b3f.json",
+      "questionCount": 16
+    },
+    {
+      "id": "builtin_zhiyi_37fa65ae4418",
+      "name": "执医 · 基础 · 解剖 · 心血管系统解剖-30",
+      "file": "banks/builtin_zhiyi_37fa65ae4418.json",
+      "questionCount": 30
+    },
+    {
+      "id": "builtin_zhiyi_fd373f46985f",
+      "name": "执医 · 基础 · 解剖 · 感觉器解剖-2",
+      "file": "banks/builtin_zhiyi_fd373f46985f.json",
+      "questionCount": 2
+    },
+    {
+      "id": "builtin_zhiyi_021945b6f420",
+      "name": "执医 · 基础 · 解剖 · 泌尿系统解剖-9",
+      "file": "banks/builtin_zhiyi_021945b6f420.json",
+      "questionCount": 9
+    },
+    {
+      "id": "builtin_zhiyi_303c5cce43de",
+      "name": "执医 · 基础 · 解剖 · 消化系统解剖-32",
+      "file": "banks/builtin_zhiyi_303c5cce43de.json",
+      "questionCount": 32
+    },
+    {
+      "id": "builtin_zhiyi_c5cf44e3a6b0",
+      "name": "执医 · 基础 · 解剖 · 生殖系统解剖-33",
+      "file": "banks/builtin_zhiyi_c5cf44e3a6b0.json",
+      "questionCount": 33
+    },
+    {
+      "id": "builtin_zhiyi_c07bb13d983d",
+      "name": "执医 · 基础 · 解剖 · 神经系统解剖-25",
+      "file": "banks/builtin_zhiyi_c07bb13d983d.json",
+      "questionCount": 25
+    },
+    {
+      "id": "builtin_zhiyi_b23efe35e1c3",
+      "name": "执医 · 基础 · 解剖 · 腹膜解剖-4",
+      "file": "banks/builtin_zhiyi_b23efe35e1c3.json",
+      "questionCount": 4
+    },
+    {
+      "id": "builtin_zhiyi_31114670567f",
+      "name": "执医 · 基础 · 解剖 · 解剖超纲-3",
+      "file": "banks/builtin_zhiyi_31114670567f.json",
+      "questionCount": 3
+    },
+    {
+      "id": "builtin_zhiyi_a1aa10d7a4c6",
+      "name": "执医 · 基础 · 解剖 · 运动系统解剖-37",
+      "file": "banks/builtin_zhiyi_a1aa10d7a4c6.json",
+      "questionCount": 37
+    },
+    {
+      "id": "builtin_zhiyi_aaa48b9f8620",
+      "name": "执医 · 超纲 · 实践综合超纲-15",
+      "file": "banks/builtin_zhiyi_aaa48b9f8620.json",
+      "questionCount": 15
+    },
+    {
+      "id": "builtin_zhiyi_00c70c94f3a4",
+      "name": "执医 · 预防 · 临床预防服务-123",
+      "file": "banks/builtin_zhiyi_00c70c94f3a4.json",
+      "questionCount": 123
+    },
+    {
+      "id": "builtin_zhiyi_f2a65cd23057",
+      "name": "执医 · 预防 · 医学统计学-114",
+      "file": "banks/builtin_zhiyi_f2a65cd23057.json",
+      "questionCount": 114
+    },
+    {
+      "id": "builtin_zhiyi_71fc18706f1c",
+      "name": "执医 · 预防 · 卫生管理-47",
+      "file": "banks/builtin_zhiyi_71fc18706f1c.json",
+      "questionCount": 47
+    },
+    {
+      "id": "builtin_zhiyi_12034bbde326",
+      "name": "执医 · 预防 · 流行病学-162",
+      "file": "banks/builtin_zhiyi_12034bbde326.json",
+      "questionCount": 162
+    },
+    {
+      "id": "builtin_zhiyi_6d24d0d01470",
+      "name": "执医 · 预防 · 社区公共卫生-151",
+      "file": "banks/builtin_zhiyi_6d24d0d01470.json",
+      "questionCount": 151
+    },
+    {
+      "id": "builtin_zhiyi_074cefbf2061",
+      "name": "执医 · 预防 · 预防医学绪论-18",
+      "file": "banks/builtin_zhiyi_074cefbf2061.json",
+      "questionCount": 18
+    },
+    {
+      "id": "builtin_zhiyi_af2c2d7383b8",
+      "name": "执医 · 预防 · 预防医学超纲-6",
+      "file": "banks/builtin_zhiyi_af2c2d7383b8.json",
+      "questionCount": 6
+    }
+  ]
+}

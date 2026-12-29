@@ -2,6 +2,7 @@ package com.kaori.learnhelper.data
 
 import android.content.Context
 import android.net.Uri
+import android.util.Log
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.kaori.learnhelper.data.db.AppDatabase
@@ -34,13 +35,22 @@ class BankManager(private val context: Context) {
     private val wrongAnswerDao = db.wrongAnswerDao()
     private val customExplanationDao = db.customExplanationDao()
     private val prefs = context.getSharedPreferences("bank_manager", Context.MODE_PRIVATE)
+    private val builtinPrefs = context.getSharedPreferences("builtin_banks", Context.MODE_PRIVATE)
     private val externalSync by lazy { ExternalBankSyncManager(context.applicationContext, this) }
+    private val builtinManifest: BuiltinBankManifest by lazy { QuestionLoader.loadBuiltinManifest(context) }
+    private val builtinBankIds: Set<String> by lazy {
+        runCatching { builtinManifest.banks.map { it.id }.toSet() }
+            .onFailure { Log.e(TAG, "无法读取内置题库索引", it) }
+            .getOrDefault(emptySet())
+    }
 
     companion object {
-        const val BUILTIN_ID = "builtin_sysarch"
+        private const val TAG = "BankManager"
         const val MIXED_ID = "_mixed_all_"
+        const val DEFAULT_BANK_ID = MIXED_ID
         const val SHARED_DIRECTORY_PATH = "/storage/emulated/0/Download/LearnHelperCodex"
-        private const val BUILTIN_NAME = "系统架构设计师-课后习题"
+        private const val KEY_BUILTIN_VERSION = "dataset_version"
+        private const val KEY_ACTIVE_BANK = "active_bank_id"
     }
 
     init {
@@ -57,28 +67,77 @@ class BankManager(private val context: Context) {
 
     fun addExternalSyncListener(listener: () -> Unit): () -> Unit = externalSync.addListener(listener)
 
-    /** Import builtin bank from assets on first launch */
+    /** Import/upgrade builtin banks from assets. Each manifest entry is one bank. */
     private fun ensureBuiltinImported() {
-        if (!bankDao.exists(BUILTIN_ID)) {
-            bankDao.insert(QuestionBankEntity(BUILTIN_ID, BUILTIN_NAME, isBuiltin = true))
-            val questions = QuestionLoader.loadFromAssets(context).map { q ->
+        val manifest = runCatching { builtinManifest }.getOrElse { error ->
+            Log.e(TAG, "无法读取内置题库索引", error)
+            return
+        }
+        val expectedIds = manifest.banks.map { it.id }.toSet()
+        val existingBuiltin = bankDao.getAll().filter { it.isBuiltin }
+        val existingIds = existingBuiltin.map { it.id }.toSet()
+        val savedVersion = builtinPrefs.getString(KEY_BUILTIN_VERSION, null)
+        if (savedVersion == manifest.version && existingIds == expectedIds) return
+
+        val startedAt = System.currentTimeMillis()
+        db.runInTransaction {
+            existingBuiltin.forEach { removeBankContents(it.id) }
+            importAllBuiltinBanks(manifest)
+        }
+        builtinPrefs.edit().putString(KEY_BUILTIN_VERSION, manifest.version).commit()
+        Log.i(
+            TAG,
+            "已导入内置执医题库: ${manifest.banks.size} 个题库, ${manifest.questionCount} 题, " +
+                "耗时 ${System.currentTimeMillis() - startedAt}ms"
+        )
+    }
+
+    private fun importAllBuiltinBanks(manifest: BuiltinBankManifest) {
+        manifest.banks.forEach { entry ->
+            val questions = QuestionLoader.loadFromAssetFile(context, entry.file).map { q ->
                 if (q.type == null && q.answer.length > 1) q.copy(type = "multi") else q
             }
-            questionDao.insertAll(questions.map { it.toEntity(BUILTIN_ID) })
+            require(questions.isNotEmpty()) { "内置题库为空: ${entry.name}" }
+            bankDao.insert(QuestionBankEntity(entry.id, entry.name, isBuiltin = true))
+            questionDao.insertAll(questions.map { it.toEntity(entry.id) })
         }
     }
 
+    private fun removeBankContents(bankId: String) {
+        val questions = questionDao.getByBank(bankId)
+        questions.forEach { q -> deleteQuestionData(q.id) }
+        questionDao.deleteAllByBank(bankId)
+        bankDao.deleteById(bankId)
+    }
+
     fun getBanks(): List<QuestionBank> {
+        val stats = questionDao.getBankStats().associateBy { it.bankId }
         return bankDao.getAll().map { entity ->
-            val count = questionDao.countByBank(entity.id)
-            val hasMulti = questionDao.countMultiByBank(entity.id) > 0
-            QuestionBank(entity.id, entity.name, count, hasMulti, entity.isBuiltin)
+            val stat = stats[entity.id]
+            QuestionBank(
+                id = entity.id,
+                name = entity.name,
+                questionCount = stat?.questionCount ?: 0,
+                hasMultiChoice = (stat?.multiCount ?: 0) > 0,
+                isBuiltin = entity.isBuiltin
+            )
         }
     }
 
     var activeBankId: String
-        get() = prefs.getString("active_bank_id", BUILTIN_ID) ?: BUILTIN_ID
-        set(value) = prefs.edit().putString("active_bank_id", value).apply()
+        get() {
+            val saved = prefs.getString(KEY_ACTIVE_BANK, null)
+            if (saved.isNullOrBlank() || saved == MIXED_ID) return DEFAULT_BANK_ID
+            if (!bankDao.exists(saved)) return DEFAULT_BANK_ID
+            return saved
+        }
+        set(value) {
+            if (value.isBlank() || value == MIXED_ID) {
+                prefs.edit().remove(KEY_ACTIVE_BANK).apply()
+            } else {
+                prefs.edit().putString(KEY_ACTIVE_BANK, value).apply()
+            }
+        }
 
     fun loadQuestions(bankId: String): List<Question> {
         if (bankId == MIXED_ID) return loadAllQuestions()
@@ -164,24 +223,24 @@ class BankManager(private val context: Context) {
     }
 
     fun deleteBank(bankId: String) {
-        if (bankId == BUILTIN_ID) return
-        val questions = questionDao.getByBank(bankId)
-        questions.forEach { q -> deleteQuestionData(q.id) }
-        questionDao.deleteAllByBank(bankId)
-        bankDao.deleteById(bankId)
-        if (activeBankId == bankId) {
-            activeBankId = BUILTIN_ID
+        val bank = bankDao.findById(bankId) ?: return
+        if (bank.isBuiltin) return
+        val wasActive = prefs.getString(KEY_ACTIVE_BANK, null) == bankId || activeBankId == bankId
+        removeBankContents(bankId)
+        if (wasActive) {
+            activeBankId = DEFAULT_BANK_ID
         }
         externalSync.deleteBankFile(bankId)
     }
 
     fun resetBuiltin() {
-        val questions = questionDao.getByBank(BUILTIN_ID)
-        questions.forEach { q -> deleteQuestionData(q.id) }
-        questionDao.deleteAllByBank(BUILTIN_ID)
-        val newQuestions = QuestionLoader.loadFromAssets(context)
-        questionDao.insertAll(newQuestions.map { it.toEntity(BUILTIN_ID) })
-        externalSync.writeBank(BUILTIN_ID)
+        val manifest = builtinManifest
+        db.runInTransaction {
+            bankDao.getAll().filter { it.isBuiltin }.forEach { removeBankContents(it.id) }
+            importAllBuiltinBanks(manifest)
+        }
+        builtinPrefs.edit().putString(KEY_BUILTIN_VERSION, manifest.version).commit()
+        externalSync.syncNow()
     }
 
     fun exportBankJson(bankId: String): String {
@@ -226,7 +285,7 @@ class BankManager(private val context: Context) {
         var changed = false
         db.runInTransaction {
             val currentBank = bankDao.findById(bankId)
-            val desiredBuiltin = bankId == BUILTIN_ID || currentBank?.isBuiltin == true
+            val desiredBuiltin = currentBank?.isBuiltin == true || bankId in builtinBankIds
             if (currentBank == null) {
                 bankDao.insert(QuestionBankEntity(bankId, name, desiredBuiltin))
                 changed = true

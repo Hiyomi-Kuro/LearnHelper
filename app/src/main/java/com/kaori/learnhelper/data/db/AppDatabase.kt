@@ -85,6 +85,12 @@ data class QuizSummaryEntity(
 
 // ==================== DAOs ====================
 
+data class BankStats(
+    val bankId: String,
+    val questionCount: Int,
+    val multiCount: Int
+)
+
 @Dao
 interface QuestionDao {
     @Query("SELECT * FROM questions WHERE bankId = :bankId ORDER BY COALESCE(tag, year || '年' || month || '月'), number")
@@ -98,6 +104,9 @@ interface QuestionDao {
 
     @Query("SELECT COUNT(*) FROM questions WHERE bankId = :bankId AND type = 'multi'")
     fun countMultiByBank(bankId: String): Int
+
+    @Query("SELECT bankId AS bankId, COUNT(*) AS questionCount, COALESCE(SUM(CASE WHEN type = 'multi' THEN 1 ELSE 0 END), 0) AS multiCount FROM questions GROUP BY bankId")
+    fun getBankStats(): List<BankStats>
 
     @Insert
     fun insert(question: QuestionEntity): Long

@@ -1,6 +1,7 @@
 package com.kaori.learnhelper.ui.screen
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
@@ -22,6 +23,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -55,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import com.kaori.learnhelper.data.ChatParams
 import com.kaori.learnhelper.data.LlmConfig
 import com.kaori.learnhelper.data.PreferenceManager
+import com.kaori.learnhelper.network.QwenApi
 import com.kaori.learnhelper.ui.theme.LearnHelperTheme
 import kotlinx.coroutines.launch
 
@@ -318,6 +321,16 @@ fun SettingsScreen(
                                 Text("输出: ${usage.outputTokens}", style = MaterialTheme.typography.bodySmall)
                                 Text("缓存: ${usage.cacheTokens}", style = MaterialTheme.typography.bodySmall)
                             }
+                            if (usage.costUsd > 0.0 || usage.allowanceUsd > 0.0) {
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    if (usage.costUsd > 0.0) {
+                                        Text("费用: $${"%.4f".format(usage.costUsd)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
+                                    }
+                                    if (usage.allowanceUsd > 0.0) {
+                                        Text("额度消耗: $${"%.4f".format(usage.allowanceUsd)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -461,10 +474,36 @@ private fun CollapsibleParamsEditor(
 private data class ProviderTemplate(
     val name: String,
     val apiBaseUrl: String,
-    val models: List<String>
+    val models: List<String>,
+    val supportsModelDiscovery: Boolean = false,
+    val hint: String? = null
 )
 
+private const val OPENCODE_GO_BASE_URL = "https://opencode.ai/inference/go/openai/v1"
+
 private val providerTemplates = listOf(
+    ProviderTemplate(
+        name = "OpenCode Go",
+        apiBaseUrl = OPENCODE_GO_BASE_URL,
+        models = listOf(
+            "deepseek-v4.1-flash",
+            "glm-5.3",
+            "kimi-k3",
+            "minimax-m4",
+            "claude-haiku-5-5",
+            "gpt-6-luna",
+            "grok-4.7",
+            "qwen3.8-max",
+            "qwen3.8-flash",
+            "mimo-v2.6-flash",
+            "hy4-flash",
+            "glm-5.4",
+            "kimi-k3.2-flash",
+            "step-5"
+        ),
+        supportsModelDiscovery = true,
+        hint = "在 https://opencode.ai/console 创建 API Key（oc_sk_...），需要订阅 OpenCode Go。请求会自动携带 x-opencode-session。"
+    ),
     ProviderTemplate("OpenAI", "https://api.openai.com/v1", listOf("gpt-4o", "gpt-4o-mini", "gpt-4-turbo", "gpt-3.5-turbo", "o1", "o1-mini", "o3-mini")),
     ProviderTemplate("Claude", "https://api.anthropic.com/v1", listOf("claude-sonnet-4-5-20250514", "claude-haiku-4-5-20251001", "claude-opus-4-0-20250514")),
     ProviderTemplate("Google Gemini", "https://generativelanguage.googleapis.com/v1beta/openai", listOf("gemini-2.5-pro-preview-06-05", "gemini-2.5-flash-preview-05-20", "gemini-2.0-flash")),
@@ -487,18 +526,24 @@ private fun LlmConfigDialog(
 ) {
     val isNew = config == null
     var name by rememberSaveable { mutableStateOf(config?.name ?: templatePrefill?.name ?: "") }
-    var url by rememberSaveable { mutableStateOf(config?.apiBaseUrl ?: templatePrefill?.apiBaseUrl ?: "https://dashscope.aliyuncs.com/compatible-mode/v1") }
+    var url by rememberSaveable { mutableStateOf(config?.apiBaseUrl ?: templatePrefill?.apiBaseUrl ?: OPENCODE_GO_BASE_URL) }
     var key by rememberSaveable { mutableStateOf(config?.apiKey ?: "") }
-    var model by rememberSaveable { mutableStateOf(config?.apiModel ?: templatePrefill?.models?.firstOrNull() ?: "qwen-plus") }
+    var model by rememberSaveable { mutableStateOf(config?.apiModel ?: templatePrefill?.models?.firstOrNull() ?: "deepseek-v4.1-flash") }
     var showKey by remember { mutableStateOf(false) }
     var showParams by remember { mutableStateOf(false) }
     var showTemplates by remember { mutableStateOf(false) }
     var maxTokens by rememberSaveable { mutableStateOf(config?.maxTokens?.toString() ?: "") }
     var temperature by rememberSaveable { mutableStateOf(config?.temperature?.toString() ?: "") }
     var topP by rememberSaveable { mutableStateOf(config?.topP?.toString() ?: "") }
+    val scope = rememberCoroutineScope()
+    val api = remember { QwenApi() }
+    var fetchedModels by remember { mutableStateOf<List<String>>(emptyList()) }
+    var fetchingModels by remember { mutableStateOf(false) }
+    var fetchModelsError by remember { mutableStateOf<String?>(null) }
 
     // Track selected provider for model suggestions
     val matchedProvider = providerTemplates.find { url.trimEnd('/').startsWith(it.apiBaseUrl.trimEnd('/')) }
+    val suggestionModels = if (fetchedModels.isNotEmpty()) fetchedModels else matchedProvider?.models.orEmpty()
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -522,6 +567,8 @@ private fun LlmConfigDialog(
                                 name = template.name
                                 url = template.apiBaseUrl
                                 model = template.models.first()
+                                fetchedModels = emptyList()
+                                fetchModelsError = null
                                 showTemplates = false
                             },
                             modifier = Modifier.fillMaxWidth(),
@@ -554,43 +601,71 @@ private fun LlmConfigDialog(
                 )
                 OutlinedTextField(value = model, onValueChange = { model = it }, label = { Text("模型名称") }, singleLine = true, modifier = Modifier.fillMaxWidth())
 
-                // Model suggestions from matched provider
-                if (matchedProvider != null) {
+                matchedProvider?.hint?.let { hint ->
+                    Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+
+                if (matchedProvider?.supportsModelDiscovery == true) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                fetchingModels = true
+                                fetchModelsError = null
+                                scope.launch {
+                                    try {
+                                        fetchedModels = api.fetchModels(url.trim(), key.trim())
+                                        if (fetchedModels.isNotEmpty() && model.isBlank()) {
+                                            model = fetchedModels.first()
+                                        }
+                                    } catch (e: Exception) {
+                                        fetchModelsError = e.message ?: "获取模型列表失败"
+                                    } finally {
+                                        fetchingModels = false
+                                    }
+                                }
+                            },
+                            enabled = !fetchingModels && key.isNotBlank() && url.isNotBlank()
+                        ) {
+                            if (fetchingModels) {
+                                CircularProgressIndicator(modifier = Modifier.width(14.dp).height(14.dp), strokeWidth = 2.dp)
+                                Spacer(Modifier.width(6.dp))
+                            }
+                            Text(if (fetchingModels) "获取中..." else "从 API 获取模型列表")
+                        }
+                        if (fetchedModels.isNotEmpty()) {
+                            Text("共 ${fetchedModels.size} 个", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    fetchModelsError?.let { err ->
+                        Text(err, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    }
+                }
+
+                // Model suggestions from matched provider / fetched model list
+                if (suggestionModels.isNotEmpty()) {
+                    Text(
+                        if (fetchedModels.isNotEmpty()) "模型列表（点击选择）" else "模型建议（点击选择）",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        matchedProvider.models.take(4).forEach { m ->
+                        suggestionModels.forEach { m ->
                             TextButton(
                                 onClick = { model = m },
                                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
                             ) {
                                 Text(
-                                    m.split("/").last().take(16),
+                                    m.split("/").last().take(24),
                                     style = MaterialTheme.typography.labelSmall,
                                     maxLines = 1,
                                     fontWeight = if (m == model) FontWeight.Bold else FontWeight.Normal
                                 )
-                            }
-                        }
-                    }
-                    if (matchedProvider.models.size > 4) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            matchedProvider.models.drop(4).forEach { m ->
-                                TextButton(
-                                    onClick = { model = m },
-                                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
-                                ) {
-                                    Text(
-                                        m.split("/").last().take(16),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        maxLines = 1,
-                                        fontWeight = if (m == model) FontWeight.Bold else FontWeight.Normal
-                                    )
-                                }
                             }
                         }
                     }

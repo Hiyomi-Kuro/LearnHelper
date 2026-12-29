@@ -268,7 +268,7 @@ fun QuizScreen(
     // Resolve display name for active bank
     val activeBankName = when {
         isReviewMode -> "错题复习"
-        activeBankId == BankManager.MIXED_ID -> "混合模式"
+        activeBankId == BankManager.MIXED_ID -> "全部题库（混合）"
         else -> banks.find { it.id == activeBankId }?.name ?: "刷题"
     }
 
@@ -301,7 +301,7 @@ fun QuizScreen(
                                     )
                                 }
                                 DropdownMenuItem(
-                                    text = { Text("混合模式") },
+                                    text = { Text("全部题库（混合）") },
                                     onClick = {
                                         showBankDropdown = false
                                         onSwitchBank(BankManager.MIXED_ID)

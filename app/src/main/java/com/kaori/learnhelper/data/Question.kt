@@ -39,11 +39,31 @@ data class Question(
         get() = answer.map { it.toString() }.toSortedSet()
 }
 
+data class BuiltinBankEntry(
+    val id: String,
+    val name: String,
+    val file: String,
+    val questionCount: Int = 0
+)
+
+data class BuiltinBankManifest(
+    val version: String = "",
+    val source: String? = null,
+    val bankCount: Int = 0,
+    val questionCount: Int = 0,
+    val banks: List<BuiltinBankEntry> = emptyList()
+)
+
 object QuestionLoader {
     private val gson = Gson()
 
-    fun loadFromAssets(context: Context): List<Question> {
-        val json = context.assets.open("questions.json").bufferedReader().use { it.readText() }
+    fun loadBuiltinManifest(context: Context): BuiltinBankManifest {
+        val json = context.assets.open("banks/manifest.json").bufferedReader().use { it.readText() }
+        return gson.fromJson(json, BuiltinBankManifest::class.java) ?: BuiltinBankManifest()
+    }
+
+    fun loadFromAssetFile(context: Context, assetPath: String): List<Question> {
+        val json = context.assets.open(assetPath).bufferedReader().use { it.readText() }
         return parseQuestions(json)
     }
 

@@ -62,9 +62,9 @@ class PreferenceManager(context: Context) {
         if (oldKey.isBlank() && oldModel.isBlank()) return emptyList()
         val config = LlmConfig(
             name = oldModel.ifBlank { "默认配置" },
-            apiBaseUrl = oldUrl.ifBlank { "https://dashscope.aliyuncs.com/compatible-mode/v1" },
+            apiBaseUrl = oldUrl.ifBlank { "https://opencode.ai/inference/go/openai/v1" },
             apiKey = oldKey,
-            apiModel = oldModel.ifBlank { "qwen-plus" }
+            apiModel = oldModel.ifBlank { "deepseek-v4.1-flash" }
         )
         saveLlmConfigs(listOf(config))
         activeLlmConfigId = config.id
@@ -76,7 +76,7 @@ class PreferenceManager(context: Context) {
         get() = getActiveLlmConfig()?.apiKey ?: ""
         set(value) { /* no-op, use LlmConfig */ }
     var apiModel: String
-        get() = getActiveLlmConfig()?.apiModel ?: "qwen-plus"
+        get() = getActiveLlmConfig()?.apiModel ?: "deepseek-v4.1-flash"
         set(value) { /* no-op */ }
     var apiBaseUrl: String
         get() = getActiveLlmConfig()?.apiBaseUrl ?: ""

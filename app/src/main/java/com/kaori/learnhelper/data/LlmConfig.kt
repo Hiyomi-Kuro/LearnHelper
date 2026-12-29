@@ -5,9 +5,9 @@ import java.util.UUID
 data class LlmConfig(
     val id: String = UUID.randomUUID().toString(),
     val name: String = "",
-    val apiBaseUrl: String = "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    val apiBaseUrl: String = "https://opencode.ai/inference/go/openai/v1",
     val apiKey: String = "",
-    val apiModel: String = "qwen-plus",
+    val apiModel: String = "deepseek-v4.1-flash",
     val maxTokens: Int? = null,
     val temperature: Float? = null,
     val topP: Float? = null
@@ -28,11 +28,15 @@ data class ChatParams(
 data class TokenUsage(
     val inputTokens: Long = 0,
     val outputTokens: Long = 0,
-    val cacheTokens: Long = 0
+    val cacheTokens: Long = 0,
+    val costUsd: Double = 0.0,
+    val allowanceUsd: Double = 0.0
 ) {
     operator fun plus(other: TokenUsage) = TokenUsage(
         inputTokens + other.inputTokens,
         outputTokens + other.outputTokens,
-        cacheTokens + other.cacheTokens
+        cacheTokens + other.cacheTokens,
+        costUsd + other.costUsd,
+        allowanceUsd + other.allowanceUsd
     )
 }

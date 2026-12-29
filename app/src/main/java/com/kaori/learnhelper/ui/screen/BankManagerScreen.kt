@@ -362,8 +362,8 @@ fun BankManagerScreen(
                 TextButton(onClick = {
                     bankManager.deleteBank(bank.id)
                     if (activeBankId == bank.id) {
-                        activeBankId = BankManager.BUILTIN_ID
-                        onBankChanged(BankManager.BUILTIN_ID)
+                        activeBankId = BankManager.DEFAULT_BANK_ID
+                        onBankChanged(BankManager.DEFAULT_BANK_ID)
                     }
                     refreshTrigger++
                     showDeleteDialog = null
