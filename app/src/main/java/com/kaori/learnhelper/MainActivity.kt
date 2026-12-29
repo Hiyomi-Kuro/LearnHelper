@@ -300,6 +300,7 @@ fun LearnHelperApp() {
                 BankManagerScreen(
                     bankManager = bankManager,
                     externalSyncRevision = externalSyncRevision,
+                    onRequestStorageAccess = { requestSharedStorageAccess() },
                     onBack = {
                         showBankManager = false
                         reloadQuestions()

@@ -29,7 +29,7 @@ internal class ExternalBankSyncManager(
 
     @Volatile
     private var running = false
-    private var observer: FileObserver? = null
+    private val observers = mutableMapOf<String, FileObserver>()
 
     private val directory: File
         get() = File(
@@ -39,8 +39,11 @@ internal class ExternalBankSyncManager(
 
     private val rescanRunnable = Runnable {
         if (!running || !hasStorageAccess()) return@Runnable
-        val changed = runCatching { syncInternal() }
-            .onFailure { Log.e(TAG, "Shared bank sync failed", it) }
+        val changed = runCatching {
+            ensureDirectory()
+            refreshObservers()
+            syncInternal()
+        }.onFailure { Log.e(TAG, "Shared bank sync failed", it) }
             .getOrDefault(false)
         if (changed) notifyListeners()
     }
@@ -67,7 +70,7 @@ internal class ExternalBankSyncManager(
             if (!running) return@post
             runCatching {
                 ensureDirectory()
-                startObserver()
+                refreshObservers()
                 syncInternal()
             }.onFailure { Log.e(TAG, "Unable to start shared bank sync", it) }
             notifyListeners()
@@ -77,9 +80,10 @@ internal class ExternalBankSyncManager(
     fun stop() {
         running = false
         worker.removeCallbacks(rescanRunnable)
+        worker.removeCallbacks(flushBankWritesRunnable)
         worker.post {
-            observer?.stopWatching()
-            observer = null
+            observers.values.forEach { it.stopWatching() }
+            observers.clear()
         }
     }
 
@@ -93,6 +97,7 @@ internal class ExternalBankSyncManager(
         worker.post {
             val changed = runCatching {
                 ensureDirectory()
+                refreshObservers()
                 syncInternal()
             }.onFailure { Log.e(TAG, "Manual shared bank sync failed", it) }
                 .getOrDefault(false)
@@ -122,25 +127,41 @@ internal class ExternalBankSyncManager(
                     File(directory, source).takeIf { it.exists() }?.delete()
                 }
                 clearMapping(bankId)
+                refreshObservers()
             }.onFailure { Log.e(TAG, "Unable to remove shared bank $bankId", it) }
         }
     }
 
-    private fun startObserver() {
-        observer?.stopWatching()
-        val mask = FileObserver.CLOSE_WRITE or
-            FileObserver.CREATE or
-            FileObserver.MOVED_TO or
-            FileObserver.DELETE or
-            FileObserver.MOVED_FROM
-        observer = object : FileObserver(directory.absolutePath, mask) {
-            override fun onEvent(event: Int, path: String?) {
-                if (!running || path == null) return
-                if (!path.endsWith(".json", ignoreCase = true)) return
-                worker.removeCallbacks(rescanRunnable)
-                worker.postDelayed(rescanRunnable, RESCAN_DELAY_MS)
+    private fun scheduleRescan() {
+        if (!running) return
+        worker.removeCallbacks(rescanRunnable)
+        worker.postDelayed(rescanRunnable, RESCAN_DELAY_MS)
+    }
+
+    private fun refreshObservers() {
+        val desiredPaths = directory.walkTopDown()
+            .filter { it.isDirectory }
+            .map { it.absolutePath }
+            .toSet()
+
+        observers.keys
+            .filterNot { it in desiredPaths }
+            .forEach { path -> observers.remove(path)?.stopWatching() }
+
+        desiredPaths
+            .filterNot { it in observers }
+            .forEach { path ->
+                val mask = FileObserver.CLOSE_WRITE or
+                    FileObserver.CREATE or
+                    FileObserver.MOVED_TO or
+                    FileObserver.DELETE or
+                    FileObserver.MOVED_FROM
+                observers[path] = object : FileObserver(path, mask) {
+                    override fun onEvent(event: Int, childPath: String?) {
+                        scheduleRescan()
+                    }
+                }.also { it.startWatching() }
             }
-        }.also { it.startWatching() }
     }
 
     private fun syncInternal(): Boolean {
@@ -148,17 +169,17 @@ internal class ExternalBankSyncManager(
         var changed = false
         val failedFiles = mutableSetOf<String>()
 
-        directory.listFiles()
-            ?.asSequence()
-            ?.filter { it.isFile && it.extension.equals("json", ignoreCase = true) }
-            ?.filterNot { it.name in RESERVED_FILES }
-            ?.sortedBy { it.name.lowercase() }
-            ?.forEach { file ->
-                runCatching { syncFile(file) }
+        directory.walkTopDown()
+            .filter { it.isFile && it.extension.equals("json", ignoreCase = true) }
+            .map { file -> relativeSource(file) to file }
+            .filterNot { (source, _) -> source in RESERVED_FILES }
+            .sortedBy { (source, _) -> source.lowercase() }
+            .forEach { (source, file) ->
+                runCatching { syncFile(file, source) }
                     .onSuccess { if (it) changed = true }
                     .onFailure {
-                        failedFiles += file.name
-                        Log.w(TAG, "Ignoring invalid shared bank ${file.name}: ${it.message}")
+                        failedFiles += source
+                        Log.w(TAG, "Ignoring invalid shared bank $source: ${it.message}")
                     }
             }
 
@@ -174,26 +195,27 @@ internal class ExternalBankSyncManager(
         return changed
     }
 
-    private fun syncFile(file: File): Boolean {
+    private fun syncFile(file: File, source: String): Boolean {
         require(file.length() <= MAX_BANK_FILE_BYTES) { "题库文件过大" }
         val text = file.readText(Charsets.UTF_8)
-        val parsed = parseBank(text, file.nameWithoutExtension)
+        val fallbackName = source.substringBeforeLast('.', source)
+        val parsed = parseBank(text, fallbackName)
 
         val bankId = parsed.bankId?.trim()?.takeIf { it.isNotEmpty() }
-            ?: bankForFile(file.name)
+            ?: bankForFile(source)
             ?: UUID.randomUUID().toString()
         require(bankId != BankManager.MIXED_ID) { "保留 bankId 不可用于题库" }
         require(bankId.matches(SAFE_BANK_ID)) { "bankId 含非法字符: $bankId" }
 
         val existingSource = sourceForBank(bankId)
-        if (existingSource != null && existingSource != file.name) {
+        if (existingSource != null && existingSource != source) {
             val existingFile = File(directory, existingSource)
             if (existingFile.exists()) {
-                Log.w(TAG, "Duplicate bankId $bankId in ${file.name}; keeping $existingSource")
+                Log.w(TAG, "Duplicate bankId $bankId in $source; keeping $existingSource")
                 return false
             }
         }
-        bind(bankId, file.name)
+        bind(bankId, source)
 
         val normalized = parsed.questions.map { question ->
             if (question.type == null && question.answer.length > 1) {
@@ -206,10 +228,10 @@ internal class ExternalBankSyncManager(
 
         val changed = bankManager.reconcileExternalBank(
             bankId = bankId,
-            name = parsed.name.ifBlank { file.nameWithoutExtension },
+            name = parsed.name.ifBlank { fallbackName },
             questions = normalized
         )
-        writeBankSnapshot(bankId, file.name)
+        writeBankSnapshot(bankId, source)
         return changed
     }
 
@@ -269,6 +291,9 @@ internal class ExternalBankSyncManager(
             bind(bankId, it)
         }
         val target = File(directory, source)
+        target.parentFile?.let { parent ->
+            if (!parent.exists()) require(parent.mkdirs()) { "无法创建题库目录 ${parent.absolutePath}" }
+        }
         val payload = BankFilePayload(
             bankId = bank.id,
             name = bank.name,
@@ -288,37 +313,45 @@ internal class ExternalBankSyncManager(
         require(directory.isDirectory) { "共享题库路径不是目录 ${directory.absolutePath}" }
     }
 
+    private fun relativeSource(file: File): String {
+        val root = directory.canonicalFile
+        val target = file.canonicalFile
+        val rootPrefix = root.path.trimEnd(File.separatorChar) + File.separator
+        require(target.path.startsWith(rootPrefix)) { "题库文件不在共享目录内: ${target.path}" }
+        return target.path.removePrefix(rootPrefix).replace(File.separatorChar, '/')
+    }
+
     private fun notifyListeners() {
         mainHandler.post {
             listeners.forEach { listener -> runCatching { listener() } }
         }
     }
 
-    private fun bind(bankId: String, fileName: String) {
-        val oldFile = sourceForBank(bankId)
-        val oldBank = bankForFile(fileName)
+    private fun bind(bankId: String, source: String) {
+        val oldSource = sourceForBank(bankId)
+        val oldBank = bankForFile(source)
         val editor = prefs.edit()
-        if (oldFile != null && oldFile != fileName) editor.remove(fileKey(oldFile))
+        if (oldSource != null && oldSource != source) editor.remove(fileKey(oldSource))
         if (oldBank != null && oldBank != bankId) editor.remove(bankKey(oldBank))
-        editor.putString(bankKey(bankId), fileName)
-        editor.putString(fileKey(fileName), bankId)
+        editor.putString(bankKey(bankId), source)
+        editor.putString(fileKey(source), bankId)
         editor.apply()
     }
 
     private fun clearMapping(bankId: String) {
-        val fileName = sourceForBank(bankId)
+        val source = sourceForBank(bankId)
         val editor = prefs.edit().remove(bankKey(bankId))
-        if (fileName != null) editor.remove(fileKey(fileName))
+        if (source != null) editor.remove(fileKey(source))
         editor.apply()
     }
 
     private fun sourceForBank(bankId: String): String? = prefs.getString(bankKey(bankId), null)
 
-    private fun bankForFile(fileName: String): String? = prefs.getString(fileKey(fileName), null)
+    private fun bankForFile(source: String): String? = prefs.getString(fileKey(source), null)
 
     private fun bankKey(bankId: String): String = "bank::$bankId"
 
-    private fun fileKey(fileName: String): String = "file::$fileName"
+    private fun fileKey(source: String): String = "file::$source"
 
     private fun defaultFileName(bankId: String): String = "bank_$bankId.json"
 

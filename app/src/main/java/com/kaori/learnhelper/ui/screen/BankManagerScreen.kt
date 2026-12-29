@@ -38,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -59,6 +60,7 @@ import kotlinx.coroutines.launch
 fun BankManagerScreen(
     bankManager: BankManager,
     externalSyncRevision: Int = 0,
+    onRequestStorageAccess: () -> Unit = {},
     onBack: () -> Unit,
     onBankChanged: (String) -> Unit,
     onOpenBankDetail: (QuestionBank) -> Unit = {}
@@ -79,6 +81,10 @@ fun BankManagerScreen(
     var exportingBank by remember { mutableStateOf<QuestionBank?>(null) }
 
     BackHandler { onBack() }
+
+    LaunchedEffect(Unit) {
+        bankManager.syncExternalNow()
+    }
 
     // File picker for import
     val importLauncher = rememberLauncherForActivityResult(
@@ -235,6 +241,25 @@ fun BankManagerScreen(
             item(key = "actions") {
                 Spacer(Modifier.height(16.dp))
 
+                OutlinedButton(
+                    onClick = {
+                        if (bankManager.hasSharedStorageAccess()) {
+                            bankManager.syncExternalNow()
+                            scope.launch {
+                                snackbarHostState.showSnackbar(
+                                    "正在扫描 ${BankManager.SHARED_DIRECTORY_PATH}（含子文件夹）"
+                                )
+                            }
+                        } else {
+                            onRequestStorageAccess()
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("立即扫描共享题库")
+                }
+
+                Spacer(Modifier.height(8.dp))
                 Button(
                     onClick = { importLauncher.launch(arrayOf("application/json", "*/*")) },
                     modifier = Modifier.fillMaxWidth()
