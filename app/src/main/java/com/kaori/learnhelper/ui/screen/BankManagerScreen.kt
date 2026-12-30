@@ -1,8 +1,7 @@
 package com.kaori.learnhelper.ui.screen
 
-import android.content.Intent
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
+import android.widget.Toast
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,31 +11,27 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,330 +44,428 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.activity.compose.BackHandler
-import com.kaori.learnhelper.data.BankManager
+import com.kaori.learnhelper.data.AppRepository
+import com.kaori.learnhelper.data.FileConflict
+import com.kaori.learnhelper.data.GitHubSubscription
+import com.kaori.learnhelper.data.ImportExportManager
 import com.kaori.learnhelper.data.QuestionBank
+import com.kaori.learnhelper.ui.AppUiState
+import com.kaori.learnhelper.ui.LearnViewModel
+import com.kaori.learnhelper.ui.components.AppCard
+import com.kaori.learnhelper.ui.components.AppTopBar
+import com.kaori.learnhelper.ui.components.EmptyState
+import com.kaori.learnhelper.ui.components.SearchField
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BankManagerScreen(
-    bankManager: BankManager,
-    externalSyncRevision: Int = 0,
-    onRequestStorageAccess: () -> Unit = {},
-    onBack: () -> Unit,
-    onBankChanged: (String) -> Unit,
-    onOpenBankDetail: (QuestionBank) -> Unit = {}
+    vm: LearnViewModel,
+    state: AppUiState,
+    onOpenBankDetail: (String) -> Unit,
+    onOpenImport: () -> Unit,
+    onOpenTrash: () -> Unit,
+    onOpenQuality: () -> Unit,
+    onRequestStorageAccess: () -> Unit,
+    onRefreshGlobal: () -> Unit
 ) {
+    val repo = vm.repo
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val snackbarHostState = remember { SnackbarHostState() }
+    var refresh by remember { mutableIntStateOf(0) }
+    var search by remember { mutableStateOf("") }
+    var sort by remember { mutableStateOf("name") }
+    var selectedFolder by remember { mutableStateOf<String?>(null) }
+    var folders by remember { mutableStateOf<List<com.kaori.learnhelper.data.db.BankFolderEntity>>(emptyList()) }
+    var banks by remember { mutableStateOf(state.banks) }
+    var showFolderDialog by remember { mutableStateOf(false) }
+    var folderName by remember { mutableStateOf("") }
+    var showCreateBank by remember { mutableStateOf(false) }
+    var newBankName by remember { mutableStateOf("") }
+    var renameBank by remember { mutableStateOf<QuestionBank?>(null) }
+    var renameText by remember { mutableStateOf("") }
+    var copyBank by remember { mutableStateOf<QuestionBank?>(null) }
+    var copyText by remember { mutableStateOf("") }
+    var mergeSource by remember { mutableStateOf<QuestionBank?>(null) }
+    var moveBank by remember { mutableStateOf<QuestionBank?>(null) }
+    var deleteBank by remember { mutableStateOf<QuestionBank?>(null) }
+    var revisionsBank by remember { mutableStateOf<QuestionBank?>(null) }
+    var revisions by remember { mutableStateOf<List<com.kaori.learnhelper.data.BankRevisionInfo>>(emptyList()) }
+    var menuBank by remember { mutableStateOf<String?>(null) }
+    var showSubscriptions by remember { mutableStateOf(false) }
+    var subscriptions by remember { mutableStateOf<List<GitHubSubscription>>(emptyList()) }
+    var subName by remember { mutableStateOf("") }
+    var subUrl by remember { mutableStateOf("") }
+    var subBranch by remember { mutableStateOf("main") }
+    var subBusy by remember { mutableStateOf(false) }
+    var subMessage by remember { mutableStateOf<String?>(null) }
+    var showConflicts by remember { mutableStateOf(false) }
+    var conflicts by remember { mutableStateOf<List<FileConflict>>(emptyList()) }
+    var statusText by remember { mutableStateOf("") }
+    var externalStatus by remember { mutableStateOf(state.externalSync) }
 
-    var refreshTrigger by remember { mutableIntStateOf(0) }
-    val banks = remember(refreshTrigger, externalSyncRevision) { bankManager.getBanks() }
-    var activeBankId by remember { mutableStateOf(bankManager.activeBankId) }
-
-    var showImportNameDialog by remember { mutableStateOf(false) }
-    var pendingImportUri by remember { mutableStateOf<android.net.Uri?>(null) }
-    var importName by remember { mutableStateOf("") }
-
-    var showDeleteDialog by remember { mutableStateOf<QuestionBank?>(null) }
-    var exportingBank by remember { mutableStateOf<QuestionBank?>(null) }
-
-    BackHandler { onBack() }
-
-    LaunchedEffect(Unit) {
-        bankManager.syncExternalNow()
+    suspend fun reload() {
+        banks = repo.getBanks()
+        folders = repo.getFolders()
+        externalStatus = repo.externalSync.status.value
+        conflicts = repo.externalSync.loadConflicts()
+    }
+    LaunchedEffect(refresh, state.refreshKey) {
+        reload()
+        subscriptions = repo.githubSubscriptions.list()
+        statusText = externalStatus.message
+    }
+    LaunchedEffect(state.externalSync) {
+        externalStatus = state.externalSync
+        statusText = state.externalSync.message
     }
 
-    // File picker for import
-    val importLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        if (uri != null) {
-            pendingImportUri = uri
-            importName = ""
-            showImportNameDialog = true
-        }
-    }
-
-    // File creator for sample export
-    val sampleExportLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/json")
-    ) { uri ->
-        if (uri != null) {
-            scope.launch {
-                try {
-                    context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use {
-                        it.write(bankManager.getSampleJson())
-                    }
-                    snackbarHostState.showSnackbar("示例题库已导出")
-                } catch (e: Exception) {
-                    snackbarHostState.showSnackbar("导出失败: ${e.message}")
-                }
+    val filteredBanks = remember(banks, search, selectedFolder, sort) {
+        banks.filter { b ->
+            (selectedFolder == "__unfiled__" && b.folderId == null || selectedFolder == null || b.folderId == selectedFolder) &&
+                (search.isBlank() || b.name.contains(search, true) || (b.description ?: "").contains(search, true))
+        }.let { list ->
+            when (sort) {
+                "recent" -> list.sortedByDescending { it.lastUsedAt }
+                "count" -> list.sortedByDescending { it.questionCount }
+                "progress" -> list.sortedByDescending { it.updatedAt }
+                else -> list.sortedBy { it.name }
             }
         }
     }
 
-    // File creator for bank export
-    val bankExportLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/json")
-    ) { uri ->
-        if (uri != null && exportingBank != null) {
-            scope.launch {
-                try {
-                    context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use {
-                        it.write(bankManager.exportBankJson(exportingBank!!.id))
+    Scaffold(topBar = { AppTopBar("题库") }) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                SearchField(search, { search = it }, "搜索题库名称")
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(selected = selectedFolder == null, onClick = { selectedFolder = null }, label = { Text("全部") })
+                    FilterChip(selected = selectedFolder == "__unfiled__", onClick = { selectedFolder = "__unfiled__" }, label = { Text("未分组") })
+                    folders.forEach { f ->
+                        FilterChip(selected = selectedFolder == f.id, onClick = { selectedFolder = f.id }, label = { Text(f.name) })
                     }
-                    snackbarHostState.showSnackbar("\"${exportingBank!!.name}\" 已导出")
-                } catch (e: Exception) {
-                    snackbarHostState.showSnackbar("导出失败: ${e.message}")
-                } finally {
-                    exportingBank = null
+                    FilterChip(selected = false, onClick = { showFolderDialog = true }, label = { Text("+ 文件夹") })
                 }
-            }
-        }
-    }
-
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("题库管理") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回")
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    listOf("name" to "名称", "recent" to "最近使用", "count" to "题量", "progress" to "最近更新").forEach { (v, l) ->
+                        FilterChip(selected = sort == v, onClick = { sort = v }, label = { Text(l) })
                     }
                 }
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            item(key = "header") {
-                Text(
-                    "选择当前题库",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Spacer(Modifier.height(4.dp))
-            }
-
-            items(banks, key = { it.id }) { bank ->
-                val isActive = bank.id == activeBankId
-                Card(
-                    onClick = {
-                        activeBankId = bank.id
-                        bankManager.activeBankId = bank.id
-                        onBankChanged(bank.id)
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (isActive) MaterialTheme.colorScheme.primaryContainer
-                        else MaterialTheme.colorScheme.surfaceVariant
-                    )
-                ) {
-                    Row(
-                        modifier = Modifier.padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(
-                            selected = isActive,
-                            onClick = {
-                                activeBankId = bank.id
-                                bankManager.activeBankId = bank.id
-                                onBankChanged(bank.id)
-                            }
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Button(onClick = { newBankName = ""; showCreateBank = true }) { Text("新建题库") }
+                    OutlinedButton(onClick = onOpenImport) { Text("导入/生成") }
+                    OutlinedButton(onClick = { showSubscriptions = true }) { Text("GitHub 订阅") }
+                    OutlinedButton(onClick = onOpenQuality) { Text("质量检查") }
+                    OutlinedButton(onClick = onOpenTrash) { Text("回收站") }
+                }
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                    Column(Modifier.padding(10.dp)) {
+                        Text("外部 JSON 同步目录", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+                        Text(
+                            "${externalStatus.status} · ${externalStatus.message.ifBlank { statusText.ifBlank { "未同步" } }}" +
+                                if (conflicts.isNotEmpty()) " · 冲突 ${conflicts.size}" else "",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Column(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
-                            Text(bank.name, fontWeight = FontWeight.Bold)
-                            Row {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            if (!repo.externalSync.hasStorageAccess()) {
+                                TextButton(onClick = onRequestStorageAccess) { Text("授权共享目录") }
+                            } else {
+                                TextButton(onClick = { repo.externalSync.syncNow(); Toast.makeText(context, "正在扫描", Toast.LENGTH_SHORT).show() }) { Text("立即扫描") }
+                            }
+                            if (conflicts.isNotEmpty()) TextButton(onClick = { showConflicts = true }) { Text("处理冲突 (${conflicts.size})") }
+                        }
+                    }
+                }
+            }
+            if (filteredBanks.isEmpty()) EmptyState("没有匹配的题库", "可新建、导入或调整筛选")
+            else LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(filteredBanks, key = { it.id }) { bank ->
+                    Card(onClick = { onOpenBankDetail(bank.id) }, modifier = Modifier.fillMaxWidth()) {
+                        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(bank.name, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(
-                                    "${bank.questionCount} 题",
+                                    "${bank.questionCount} 题" + (if (bank.hasMultiChoice) " · 含多选" else "") + (if (bank.isBuiltin) " · 内置" else "") +
+                                        (if (bank.sourceUrl != null) " · 已订阅/外部" else ""),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                if (bank.hasMultiChoice) {
-                                    Text(
-                                        " | 含多选",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.tertiary
-                                    )
+                                if (bank.description != null) Text(bank.description, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                            }
+                            IconButton(onClick = { menuBank = bank.id }) {
+                                Icon(Icons.Default.MoreVert, "更多")
+                            }
+                            DropdownMenu(expanded = menuBank == bank.id, onDismissRequest = { menuBank = null }) {
+                                DropdownMenuItem(text = { Text("重命名") }, onClick = { menuBank = null; renameBank = bank; renameText = bank.name })
+                                DropdownMenuItem(text = { Text("移动到文件夹") }, onClick = { menuBank = null; moveBank = bank })
+                                DropdownMenuItem(text = { Text("复制题库") }, onClick = { menuBank = null; copyBank = bank; copyText = bank.name + " 副本" })
+                                if (!bank.isBuiltin) {
+                                    DropdownMenuItem(text = { Text("合并到其他题库") }, onClick = { menuBank = null; mergeSource = bank })
+                                    DropdownMenuItem(text = { Text("删除到回收站") }, onClick = { menuBank = null; deleteBank = bank })
                                 }
-                                if (bank.isBuiltin) {
-                                    Text(
-                                        " | 内置",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
+                                DropdownMenuItem(text = { Text("版本历史与回滚") }, onClick = {
+                                    menuBank = null; revisionsBank = bank
+                                    scope.launch { revisions = repo.getBankRevisions(bank.id) }
+                                })
                             }
                         }
-                        IconButton(onClick = {
-                            exportingBank = bank
-                            bankExportLauncher.launch("${bank.name}.json")
-                        }) {
-                            Icon(Icons.Default.Share, contentDescription = "导出", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        IconButton(onClick = { onOpenBankDetail(bank) }) {
-                            Icon(
-                                Icons.AutoMirrored.Filled.ArrowForward,
-                                contentDescription = "进入",
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                        if (!bank.isBuiltin) {
-                            IconButton(onClick = { showDeleteDialog = bank }) {
-                                Icon(
-                                    Icons.Default.Delete,
-                                    contentDescription = "删除",
-                                    tint = MaterialTheme.colorScheme.error
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            item(key = "actions") {
-                Spacer(Modifier.height(16.dp))
-
-                OutlinedButton(
-                    onClick = {
-                        if (bankManager.hasSharedStorageAccess()) {
-                            bankManager.syncExternalNow()
-                            scope.launch {
-                                snackbarHostState.showSnackbar(
-                                    "正在扫描 ${BankManager.SHARED_DIRECTORY_PATH}（含子文件夹）"
-                                )
-                            }
-                        } else {
-                            onRequestStorageAccess()
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("立即扫描共享题库")
-                }
-
-                Spacer(Modifier.height(8.dp))
-                Button(
-                    onClick = { importLauncher.launch(arrayOf("application/json", "*/*")) },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("导入题库")
-                }
-
-                Spacer(Modifier.height(8.dp))
-
-                OutlinedButton(
-                    onClick = { sampleExportLauncher.launch("题库示例.json") },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("导出示例题库")
-                }
-
-                Spacer(Modifier.height(16.dp))
-
-                // Format description
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant
-                    )
-                ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Text("题库 JSON 格式说明", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            "JSON 数组，每个元素包含:\n" +
-                                    "- tag: 标签/分类 (如\"计算机网络\")\n" +
-                                    "- number: 题号\n" +
-                                    "- question: 题目内容\n" +
-                                    "- options: 选项 {\"A\":\"...\", \"B\":\"...\"}\n" +
-                                    "- answer: 答案 (单选\"C\"，多选\"BC\")\n" +
-                                    "- type: \"single\" 或 \"multi\" (可选，默认单选)\n" +
-                                    "- explanation: 解析 (可选)\n\n" +
-                                    "点击\"导出示例题库\"可获取完整示例文件。",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
                     }
                 }
             }
         }
     }
 
-    // Import name dialog
-    if (showImportNameDialog && pendingImportUri != null) {
+    if (showCreateBank) {
         AlertDialog(
-            onDismissRequest = { showImportNameDialog = false },
-            title = { Text("导入题库") },
+            onDismissRequest = { showCreateBank = false },
+            title = { Text("新建题库") },
+            text = { OutlinedTextField(newBankName, { newBankName = it }, label = { Text("题库名称") }, singleLine = true) },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (newBankName.isBlank()) return@TextButton
+                    scope.launch {
+                        repo.createBank(newBankName.trim(), folderId = selectedFolder?.takeIf { it != "__unfiled__" })
+                        showCreateBank = false; reload(); onRefreshGlobal()
+                    }
+                }) { Text("创建") }
+            },
+            dismissButton = { TextButton(onClick = { showCreateBank = false }) { Text("取消") } }
+        )
+    }
+    if (showFolderDialog) {
+        AlertDialog(
+            onDismissRequest = { showFolderDialog = false },
+            title = { Text("文件夹管理") },
             text = {
-                Column {
-                    Text("请为题库命名:")
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = importName,
-                        onValueChange = { importName = it },
-                        placeholder = { Text("题库名称") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                Column(Modifier.height(280.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedTextField(folderName, { folderName = it }, label = { Text("新建文件夹名称") }, singleLine = true)
+                    Button(onClick = {
+                        if (folderName.isBlank()) return@Button
+                        scope.launch { repo.createFolder(folderName.trim()); folderName = ""; reload() }
+                    }) { Text("创建文件夹") }
+                    folders.forEach { f ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(f.name, modifier = Modifier.weight(1f))
+                            TextButton(onClick = {
+                                folderName = f.name
+                            }) { Text("改名") }
+                            TextButton(onClick = { scope.launch { repo.deleteFolder(f.id); reload() } }) { Text("删除", color = MaterialTheme.colorScheme.error) }
+                        }
+                    }
                 }
             },
+            confirmButton = { TextButton(onClick = { showFolderDialog = false }) { Text("关闭") } }
+        )
+    }
+    renameBank?.let { bank ->
+        AlertDialog(
+            onDismissRequest = { renameBank = null },
+            title = { Text("重命名题库") },
+            text = { OutlinedTextField(renameText, { renameText = it }, label = { Text("新名称") }, singleLine = true) },
             confirmButton = {
-                TextButton(
-                    onClick = {
-                        val name = importName.trim()
-                        val uri = pendingImportUri!!
-                        showImportNameDialog = false
+                TextButton(onClick = {
+                    scope.launch { repo.renameBank(bank.id, renameText.trim()); renameBank = null; reload(); onRefreshGlobal() }
+                }) { Text("保存") }
+            },
+            dismissButton = { TextButton(onClick = { renameBank = null }) { Text("取消") } }
+        )
+    }
+    copyBank?.let { bank ->
+        AlertDialog(
+            onDismissRequest = { copyBank = null },
+            title = { Text("复制题库") },
+            text = { OutlinedTextField(copyText, { copyText = it }, label = { Text("副本名称") }, singleLine = true) },
+            confirmButton = {
+                TextButton(onClick = {
+                    scope.launch { repo.copyBank(bank.id, copyText.trim()); copyBank = null; reload(); onRefreshGlobal() }
+                }) { Text("复制") }
+            },
+            dismissButton = { TextButton(onClick = { copyBank = null }) { Text("取消") } }
+        )
+    }
+    moveBank?.let { bank ->
+        AlertDialog(
+            onDismissRequest = { moveBank = null },
+            title = { Text("移动题库到文件夹") },
+            text = {
+                Column {
+                    TextButton(onClick = {
+                        scope.launch { repo.moveBankToFolder(bank.id, null); moveBank = null; reload() }
+                    }) { Text("未分组") }
+                    folders.forEach { f ->
+                        TextButton(onClick = {
+                            scope.launch { repo.moveBankToFolder(bank.id, f.id); moveBank = null; reload() }
+                        }) { Text(f.name) }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { moveBank = null }) { Text("取消") } }
+        )
+    }
+    mergeSource?.let { source ->
+        AlertDialog(
+            onDismissRequest = { mergeSource = null },
+            title = { Text("合并题库") },
+            text = {
+                Column(Modifier.height(280.dp).verticalScroll(rememberScrollState())) {
+                    Text("将「${source.name}」合并到：", style = MaterialTheme.typography.bodySmall)
+                    banks.filter { it.id != source.id && !it.isBuiltin }.forEach { target ->
+                        TextButton(onClick = {
+                            scope.launch {
+                                repo.mergeBanks(listOf(target.id, source.id), target.name)
+                                mergeSource = null; reload(); onRefreshGlobal()
+                            }
+                        }) { Text(target.name) }
+                    }
+                    if (banks.none { it.id != source.id && !it.isBuiltin }) Text("没有其他可合并的自建题库")
+                }
+            },
+            confirmButton = { TextButton(onClick = { mergeSource = null }) { Text("取消") } }
+        )
+    }
+    deleteBank?.let { bank ->
+        AlertDialog(
+            onDismissRequest = { deleteBank = null },
+            title = { Text("删除到回收站") },
+            text = { Text("题库及题目会移入回收站，可在回收站恢复；学习记录仍保留。确定继续？") },
+            confirmButton = {
+                TextButton(onClick = {
+                    scope.launch { repo.softDeleteBank(bank.id); deleteBank = null; reload(); onRefreshGlobal() }
+                }) { Text("删除", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { deleteBank = null }) { Text("取消") } }
+        )
+    }
+    revisionsBank?.let { bank ->
+        AlertDialog(
+            onDismissRequest = { revisionsBank = null },
+            title = { Text("版本历史 · ${bank.name}") },
+            text = {
+                Column(Modifier.height(300.dp).verticalScroll(rememberScrollState())) {
+                    if (revisions.isEmpty()) Text("暂无版本记录")
+                    revisions.forEach { rev ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("v${rev.revision} · ${rev.reason}", style = MaterialTheme.typography.bodySmall)
+                                Text(SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(rev.createdAt)) + " · ${rev.questionCount} 题" + if (rev.rolledBack) " · 已回滚" else "", style = MaterialTheme.typography.labelSmall)
+                            }
+                            if (!rev.rolledBack) TextButton(onClick = {
+                                scope.launch {
+                                    repo.rollbackBankRevision(rev.id)
+                                    revisions = repo.getBankRevisions(bank.id)
+                                    reload(); onRefreshGlobal()
+                                }
+                            }) { Text("回滚") }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { revisionsBank = null }) { Text("关闭") } }
+        )
+    }
+    if (showSubscriptions) {
+        AlertDialog(
+            onDismissRequest = { showSubscriptions = false },
+            title = { Text("GitHub 题库订阅") },
+            text = {
+                Column(Modifier.height(380.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(subUrl, { subUrl = it }, label = { Text("GitHub 仓库/目录/文件/Raw URL") }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(subName, { subName = it }, label = { Text("订阅名称") }, singleLine = true)
+                    OutlinedTextField(subBranch, { subBranch = it }, label = { Text("分支（仓库/目录 URL）") }, singleLine = true)
+                    Button(onClick = {
+                        if (subUrl.isBlank()) return@Button
                         scope.launch {
+                            subBusy = true; subMessage = null
                             try {
-                                val bank = bankManager.importBank(
-                                    name.ifBlank { "导入题库" },
-                                    uri
-                                )
-                                refreshTrigger++
-                                snackbarHostState.showSnackbar("导入成功: ${bank.name} (${bank.questionCount} 题)")
-                            } catch (e: Exception) {
-                                snackbarHostState.showSnackbar("导入失败: ${e.message}")
+                                val newSub = repo.githubSubscriptions.add(subName, subUrl, subBranch)
+                                val res = repo.githubSubscriptions.updateSubscription(newSub)
+                                subMessage = res.message
+                                subscriptions = repo.githubSubscriptions.list()
+                                subName = ""; subUrl = ""
+                                reload(); onRefreshGlobal()
+                            } catch (e: Exception) { subMessage = e.message }
+                            subBusy = false
+                        }
+                    }, enabled = !subBusy) { Text(if (subBusy) "处理中..." else "添加并更新") }
+                    subMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                    Text("已订阅", fontWeight = FontWeight.Bold)
+                    subscriptions.forEach { sub ->
+                        Card(Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(10.dp)) {
+                                Text(sub.name, fontWeight = FontWeight.Bold)
+                                Text(sub.url, style = MaterialTheme.typography.labelSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text("分支：${sub.branch} · 版本：${sub.version ?: "未同步"} · ${if (sub.lastSyncAt > 0) SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()).format(Date(sub.lastSyncAt)) else "未更新"}", style = MaterialTheme.typography.labelSmall)
+                                if (!sub.lastError.isNullOrBlank()) Text("错误：${sub.lastError}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                                Row {
+                                    TextButton(onClick = {
+                                        scope.launch {
+                                            subBusy = true
+                                            val res = repo.githubSubscriptions.checkUpdate(sub)
+                                            subMessage = "检查：${res.message}（版本 ${res.version}）"
+                                            subBusy = false
+                                        }
+                                    }, enabled = !subBusy) { Text("检查更新") }
+                                    TextButton(onClick = {
+                                        scope.launch {
+                                            subBusy = true
+                                            val res = repo.githubSubscriptions.updateSubscription(sub)
+                                            subMessage = res.message
+                                            subscriptions = repo.githubSubscriptions.list()
+                                            reload(); onRefreshGlobal()
+                                            subBusy = false
+                                        }
+                                    }, enabled = !subBusy) { Text("更新") }
+                                    TextButton(onClick = {
+                                        repo.githubSubscriptions.remove(sub.id)
+                                        subscriptions = repo.githubSubscriptions.list()
+                                    }) { Text("取消订阅", color = MaterialTheme.colorScheme.error) }
+                                }
                             }
                         }
                     }
-                ) { Text("导入") }
+                }
             },
-            dismissButton = {
-                TextButton(onClick = { showImportNameDialog = false }) { Text("取消") }
-            }
+            confirmButton = { TextButton(onClick = { showSubscriptions = false }) { Text("关闭") } }
         )
     }
-
-    // Delete confirmation
-    showDeleteDialog?.let { bank ->
+    if (showConflicts) {
         AlertDialog(
-            onDismissRequest = { showDeleteDialog = null },
-            title = { Text("删除题库") },
-            text = { Text("确定删除\"${bank.name}\"? 此操作不可恢复。") },
-            confirmButton = {
-                TextButton(onClick = {
-                    bankManager.deleteBank(bank.id)
-                    if (activeBankId == bank.id) {
-                        activeBankId = BankManager.DEFAULT_BANK_ID
-                        onBankChanged(BankManager.DEFAULT_BANK_ID)
+            onDismissRequest = { showConflicts = false },
+            title = { Text("外部题库同步冲突") },
+            text = {
+                Column(Modifier.height(320.dp).verticalScroll(rememberScrollState())) {
+                    if (conflicts.isEmpty()) Text("无冲突")
+                    conflicts.forEach { c ->
+                        Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                            Column(Modifier.padding(10.dp)) {
+                                Text(c.source, fontWeight = FontWeight.Bold)
+                                Text(c.message, style = MaterialTheme.typography.bodySmall)
+                                Row {
+                                    TextButton(onClick = {
+                                        scope.launch {
+                                            runCatching { repo.externalSync.resolveConflictUseRemote(c) }
+                                                .onFailure { Toast.makeText(context, it.message, Toast.LENGTH_LONG).show() }
+                                            conflicts = repo.externalSync.loadConflicts(); reload(); onRefreshGlobal()
+                                        }
+                                    }) { Text("使用文件夹版本") }
+                                    TextButton(onClick = {
+                                        scope.launch {
+                                            repo.externalSync.resolveConflictKeepLocal(c)
+                                            conflicts = repo.externalSync.loadConflicts(); reload(); onRefreshGlobal()
+                                        }
+                                    }) { Text("保留本地版本") }
+                                }
+                            }
+                        }
                     }
-                    refreshTrigger++
-                    showDeleteDialog = null
-                    scope.launch { snackbarHostState.showSnackbar("已删除") }
-                }) { Text("删除", color = MaterialTheme.colorScheme.error) }
+                }
             },
-            dismissButton = {
-                TextButton(onClick = { showDeleteDialog = null }) { Text("取消") }
-            }
+            confirmButton = { TextButton(onClick = { showConflicts = false }) { Text("关闭") } }
         )
     }
 }

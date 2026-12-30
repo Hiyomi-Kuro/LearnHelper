@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://learnhelper.local/schema/question-bank-v2.json",
+  "title": "LearnHelper 题库格式 v2",
+  "description": "兼容旧版题目数组格式；新格式可显式携带 schemaVersion/kind/name 与扩展字段。",
+  "oneOf": [
+    { "type": "array", "items": { "$ref": "#/$defs/question" } },
+    {
+      "type": "object",
+      "required": ["schemaVersion", "questions"],
+      "properties": {
+        "schemaVersion": { "const": 2 },
+        "kind": { "const": "questionBank" },
+        "bankId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "source": { "type": "string" },
+        "questions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/question" }
+        }
+      },
+      "additionalProperties": true
+    }
+  ],
+  "$defs": {
+    "question": {
+      "type": "object",
+      "required": ["question", "answer"],
+      "properties": {
+        "uuid": {
+          "type": "string",
+          "description": "不可变稳定题目 ID，跨设备同步与数据关联使用；缺省时导入器生成确定性 ID。"
+        },
+        "tag": { "type": "string", "description": "主标签/分类（兼容旧版）。" },
+        "number": { "type": "integer", "minimum": 0 },
+        "question": { "type": "string", "minLength": 1 },
+        "options": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "description": "选项键到文本的映射，如 A/B/C/D/E。"
+        },
+        "answer": { "type": "string", "description": "标准答案。多选示例 BC；填空多空使用 ;;，同空多答案使用 |；配对/排序使用 A>B 或 A-1,B-2。" },
+        "type": {
+          "type": "string",
+          "enum": ["single", "multi", "judge", "fill", "short", "matching", "sorting", "cloze", "case", "shared_options", "image"],
+          "default": "single"
+        },
+        "explanation": { "type": "string" },
+        "difficulty": { "type": "integer", "minimum": 1, "maximum": 5, "default": 3 },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "knowledgePoints": { "type": "array", "items": { "type": "string" } },
+        "source": { "type": "string" },
+        "reference": { "type": "string" },
+        "score": { "type": "number", "minimum": 0, "default": 1 },
+        "groupId": { "type": "string", "description": "共用题干（A3/A4）或共用备选答案（B1）题组 ID。" },
+        "year": { "type": "string" },
+        "month": { "type": "string" },
+        "media": { "type": "array", "items": { "type": "string" }, "description": "图片/媒体 URI 列表。" },
+        "mediaJson": { "type": "string" },
+        "extraJson": {
+          "type": ["string", "object"],
+          "description": "题型专属数据；常用键：sharedStem、sharedOptions、pairs、sortOrder、blanks、clozeText、imageUris。"
+        },
+        "isArchived": { "type": "boolean", "default": false },
+        "sortOrder": { "type": "integer", "default": 0 }
+      },
+      "additionalProperties": true
+    }
+  }
+}

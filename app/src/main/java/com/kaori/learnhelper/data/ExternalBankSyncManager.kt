@@ -11,13 +11,47 @@ import android.util.Log
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonParser
+import com.google.gson.reflect.TypeToken
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import java.io.File
+import java.security.MessageDigest
 import java.util.UUID
 import java.util.concurrent.CopyOnWriteArraySet
 
-internal class ExternalBankSyncManager(
+data class ExternalSyncStatus(
+    val running: Boolean = false,
+    val lastSyncAt: Long = 0L,
+    val status: String = "idle",
+    val message: String = "",
+    val syncedFiles: Int = 0,
+    val conflicts: Int = 0
+)
+
+data class FileConflict(
+    val id: String,
+    val source: String,
+    val bankId: String,
+    val remoteFile: String,
+    val detectedAt: Long,
+    val message: String
+)
+
+/**
+ * Bidirectional JSON bank folder sync.
+ * - atomic writes (temp + rename)
+ * - hash/mtime based incremental skip
+ * - path traversal and size validation
+ * - conflict copies instead of silently overwriting user data
+ */
+class ExternalBankSyncManager(
     context: Context,
-    private val bankManager: BankManager
+    private val repo: AppRepository
 ) {
     private val appContext = context.applicationContext
     private val gson: Gson = GsonBuilder().setPrettyPrinting().serializeNulls().create()
@@ -26,10 +60,14 @@ internal class ExternalBankSyncManager(
     private val mainHandler = Handler(Looper.getMainLooper())
     private val workerThread = HandlerThread("LearnHelperBankSync").apply { start() }
     private val worker = Handler(workerThread.looper)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val _status = MutableStateFlow(ExternalSyncStatus())
+    val status: StateFlow<ExternalSyncStatus> = _status.asStateFlow()
 
     @Volatile
     private var running = false
     private val observers = mutableMapOf<String, FileObserver>()
+    private var syncing = false
 
     private val directory: File
         get() = File(
@@ -39,52 +77,45 @@ internal class ExternalBankSyncManager(
 
     private val rescanRunnable = Runnable {
         if (!running || !hasStorageAccess()) return@Runnable
-        val changed = runCatching {
-            ensureDirectory()
-            refreshObservers()
-            syncInternal()
-        }.onFailure { Log.e(TAG, "Shared bank sync failed", it) }
-            .getOrDefault(false)
-        if (changed) notifyListeners()
+        scope.launch { runSync() }
     }
 
     private val pendingBankWrites = mutableSetOf<String>()
-    private val flushBankWritesRunnable = Runnable {
-        if (!hasStorageAccess()) return@Runnable
-        val bankIds = pendingBankWrites.toList()
+    private val flushRunnable = Runnable {
+        val ids = pendingBankWrites.toList()
         pendingBankWrites.clear()
-        runCatching {
-            ensureDirectory()
-            bankIds.forEach { writeBankSnapshot(it) }
-        }.onFailure { Log.e(TAG, "Unable to flush shared bank writes", it) }
+        if (ids.isEmpty() || !hasStorageAccess()) return@Runnable
+        scope.launch {
+            ids.forEach { bankId ->
+                runCatching { writeBankSnapshot(bankId) }
+                    .onFailure { Log.e(TAG, "Unable to write shared bank $bankId", it) }
+            }
+            notifyListeners()
+        }
     }
 
-    fun hasStorageAccess(): Boolean {
-        return Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Environment.isExternalStorageManager()
-    }
+    fun hasStorageAccess(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Environment.isExternalStorageManager()
 
     fun start() {
         if (!hasStorageAccess() || running) return
         running = true
         worker.post {
             if (!running) return@post
-            runCatching {
-                ensureDirectory()
-                refreshObservers()
-                syncInternal()
-            }.onFailure { Log.e(TAG, "Unable to start shared bank sync", it) }
-            notifyListeners()
+            runCatching { ensureDirectory(); refreshObservers() }
+            scope.launch { runSync() }
         }
     }
 
     fun stop() {
         running = false
         worker.removeCallbacks(rescanRunnable)
-        worker.removeCallbacks(flushBankWritesRunnable)
+        worker.removeCallbacks(flushRunnable)
         worker.post {
             observers.values.forEach { it.stopWatching() }
             observers.clear()
         }
+        _status.value = _status.value.copy(running = false, status = "stopped")
     }
 
     fun addListener(listener: () -> Unit): () -> Unit {
@@ -95,23 +126,16 @@ internal class ExternalBankSyncManager(
     fun syncNow() {
         if (!hasStorageAccess()) return
         worker.post {
-            val changed = runCatching {
-                ensureDirectory()
-                refreshObservers()
-                syncInternal()
-            }.onFailure { Log.e(TAG, "Manual shared bank sync failed", it) }
-                .getOrDefault(false)
-            if (changed) notifyListeners()
+            runCatching { ensureDirectory(); refreshObservers() }
+            scope.launch { runSync(force = true) }
         }
     }
 
     fun writeBank(bankId: String) {
         if (!hasStorageAccess()) return
-        worker.post {
-            pendingBankWrites += bankId
-            worker.removeCallbacks(flushBankWritesRunnable)
-            worker.postDelayed(flushBankWritesRunnable, WRITE_COALESCE_DELAY_MS)
-        }
+        worker.removeCallbacks(flushRunnable)
+        pendingBankWrites += bankId
+        worker.postDelayed(flushRunnable, 250L)
     }
 
     fun deleteBankFile(bankId: String) {
@@ -120,211 +144,235 @@ internal class ExternalBankSyncManager(
             return
         }
         worker.post {
-            runCatching {
-                pendingBankWrites.remove(bankId)
-                val source = sourceForBank(bankId)
-                if (source != null) {
-                    File(directory, source).takeIf { it.exists() }?.delete()
+            val source = sourceForBank(bankId)
+            if (source != null) {
+                val file = File(directory, source)
+                if (isSafePath(file)) file.takeIf { it.exists() }?.delete()
+            }
+            clearMapping(bankId)
+        }
+    }
+
+    private suspend fun runSync(force: Boolean = false) {
+        if (syncing) return
+        syncing = true
+        try {
+            ensureDirectory()
+            refreshObservers()
+            val start = System.currentTimeMillis()
+            var processed = 0
+            val conflicts = mutableMapOf<String, FileConflict>()
+            val files = directory.walkTopDown()
+                .filter { it.isFile && it.extension.equals("json", ignoreCase = true) }
+                .filter { it.length() in 1..MAX_BANK_FILE_BYTES }
+                .filter { isSafePath(it) }
+                .sortedBy { it.absolutePath.lowercase() }
+                .toList()
+            files.forEach { file ->
+                val source = relativeSource(file)
+                if (source in RESERVED_FILES) return@forEach
+                val hash = sha256(file.readBytes())
+                val lastHash = prefs.getString("file_hash::$source", null)
+                val lastWrite = prefs.getString("written_hash::$source", null)
+                val fileChanged = hash != lastHash
+                if (!force && !fileChanged && hash == lastWrite) return@forEach
+                if (hash == lastWrite) {
+                    prefs.edit().putString("file_hash::$source", hash).apply()
+                    return@forEach
                 }
-                clearMapping(bankId)
-                refreshObservers()
-            }.onFailure { Log.e(TAG, "Unable to remove shared bank $bankId", it) }
+                val existingBankId = bankForFile(source)
+                val localBank = existingBankId?.let { repo.database().bankDao().findById(it) }
+                val lastSync = prefs.getLong("bank_synced::$source", 0L)
+                // Detect concurrent local edit + external file edit.
+                if (localBank != null && localBank.updatedAt > lastSync && lastSync > 0 && fileChanged) {
+                    val conflictId = UUID.randomUUID().toString()
+                    val conflictFile = File(directory, "$source.conflict-${start}.json")
+                    file.copyTo(conflictFile, overwrite = true)
+                    conflicts[conflictId] = FileConflict(
+                        id = conflictId,
+                        source = source,
+                        bankId = localBank.id,
+                        remoteFile = conflictFile.name,
+                        detectedAt = start,
+                        message = "本地题库与文件夹内容均发生变化，已保留冲突副本"
+                    )
+                    saveConflicts(conflicts.values.toList())
+                    Log.w(TAG, "Conflict detected for $source")
+                    return@forEach
+                }
+                runCatching {
+                    val preview = repo.importExportManager.preview(file.name, file.readBytes(), ImportExportManager.Format.JSON)
+                    val explicitBankId = parseBankId(file)
+                    val targetId = explicitBankId ?: existingBankId ?: UUID.randomUUID().toString()
+                    val targetName = parseBankName(file).ifBlank { source.substringBeforeLast('.') }
+                    val result = repo.importBankFromQuestions(
+                        bankName = targetName,
+                        questions = preview.questions,
+                        strategy = ImportStrategy.MERGE,
+                        bankId = targetId,
+                        sourceUrl = file.absolutePath,
+                        archiveMissing = true
+                    )
+                    bind(targetId, source)
+                    prefs.edit()
+                        .putString("file_hash::$source", hash)
+                        .putLong("bank_synced::$source", System.currentTimeMillis())
+                        .apply()
+                    processed++
+                    Log.i(TAG, "Synced $source: +${result.added} ~${result.updated} archived=${result.archived}")
+                }.onFailure { e ->
+                    repo.logSync("external", "无法导入 $source: ${e.message}", "warn")
+                    Log.w(TAG, "Ignoring invalid shared bank $source: ${e.message}")
+                }
+            }
+            // Write local/imported banks back to folder, skipping unchanged hashes.
+            val banks = repo.getBanks()
+            banks.forEach { bank ->
+                val source = sourceForBank(bank.id) ?: defaultFileName(bank.id).also { bind(bank.id, it) }
+                if (bank.deletedAt == null) {
+                    runCatching { writeBankSnapshot(bank.id, source) }
+                }
+            }
+            prefs.edit().putLong("last_sync_at", System.currentTimeMillis()).apply()
+            _status.value = ExternalSyncStatus(
+                running = running,
+                lastSyncAt = System.currentTimeMillis(),
+                status = "success",
+                message = "扫描 ${files.size} 个文件，更新 $processed 个题库" + if (conflicts.isNotEmpty()) "，冲突 ${conflicts.size} 个" else "",
+                syncedFiles = files.size,
+                conflicts = conflicts.size + loadConflicts().size.coerceAtLeast(0).let { if (it > conflicts.size) it else 0 }
+            )
+            repo.logSync("external", _status.value.message)
+            if (processed > 0) notifyListeners()
+        } catch (e: Exception) {
+            _status.value = _status.value.copy(status = "error", message = e.message ?: "同步失败")
+            repo.logSync("external", "同步失败: ${e.message}", "error")
+            Log.e(TAG, "Shared bank sync failed", e)
+        } finally {
+            syncing = false
+        }
+    }
+
+    private suspend fun writeBankSnapshot(bankId: String, sourceOverride: String? = null) {
+        val bank = repo.getBank(bankId) ?: return
+        if (bank.deletedAt != null) return
+        val source = sourceOverride ?: sourceForBank(bankId) ?: defaultFileName(bankId).also { bind(bankId, it) }
+        val target = File(directory, source)
+        if (!isSafePath(target)) throw Exception("非法题库路径")
+        target.parentFile?.let { if (!it.exists()) it.mkdirs() }
+        val questions = repo.loadQuestions(bankId, includeArchived = true)
+        // Persist new schema object compatible with old client reader plus stable ids.
+        val payload = mapOf(
+            "schemaVersion" to 1,
+            "kind" to "questionBank",
+            "bankId" to bank.id,
+            "name" to bank.name,
+            "isBuiltin" to bank.isBuiltin,
+            "questions" to questions.map { q ->
+                mapOf(
+                    "dbId" to q.dbId.toString(),
+                    "uuid" to q.uuid,
+                    "tag" to q.tag,
+                    "number" to q.number,
+                    "question" to q.question,
+                    "options" to q.options,
+                    "answer" to q.answer,
+                    "explanation" to q.explanation,
+                    "type" to q.resolvedType,
+                    "year" to q.year,
+                    "month" to q.month,
+                    "difficulty" to q.difficulty,
+                    "tags" to q.tags,
+                    "knowledgePoints" to q.knowledgePoints,
+                    "source" to q.source,
+                    "reference" to q.reference,
+                    "score" to q.score,
+                    "groupId" to q.groupId,
+                    "extraJson" to q.extraJson,
+                    "mediaJson" to q.mediaJson,
+                    "isArchived" to q.isArchived,
+                    "sortOrder" to q.sortOrder
+                )
+            }
+        )
+        val desired = gson.toJson(payload) + "\n"
+        val desiredBytes = desired.toByteArray(Charsets.UTF_8)
+        if (target.exists()) {
+            val currentBytes = target.readBytes()
+            if (currentBytes.contentEquals(desiredBytes)) {
+                prefs.edit()
+                    .putString("written_hash::$source", sha256(desiredBytes))
+                    .putString("file_hash::$source", sha256(desiredBytes))
+                    .putLong("bank_synced::$source", System.currentTimeMillis())
+                    .apply()
+                return
+            }
+        }
+        val temp = File(target.parentFile, ".${target.name}.tmp-${System.currentTimeMillis()}")
+        temp.writeBytes(desiredBytes)
+        if (!temp.renameTo(target)) {
+            temp.copyTo(target, overwrite = true)
+            temp.delete()
+        }
+        val hash = sha256(desiredBytes)
+        prefs.edit()
+            .putString("written_hash::$source", hash)
+            .putString("file_hash::$source", hash)
+            .putLong("bank_synced::$source", System.currentTimeMillis())
+            .apply()
+    }
+
+    private fun refreshObservers() {
+        val desiredPaths = directory.walkTopDown()
+            .filter { it.isDirectory && isSafePath(it) }
+            .map { it.absolutePath }
+            .toSet()
+        observers.keys.filterNot { it in desiredPaths }.forEach { path ->
+            observers.remove(path)?.stopWatching()
+        }
+        desiredPaths.filterNot { it in observers }.forEach { path ->
+            val mask = FileObserver.CLOSE_WRITE or FileObserver.CREATE or FileObserver.MOVED_TO or
+                FileObserver.DELETE or FileObserver.MOVED_FROM
+            observers[path] = object : FileObserver(path, mask) {
+                override fun onEvent(event: Int, childPath: String?) {
+                    scheduleRescan()
+                }
+            }.also { it.startWatching() }
         }
     }
 
     private fun scheduleRescan() {
         if (!running) return
         worker.removeCallbacks(rescanRunnable)
-        worker.postDelayed(rescanRunnable, RESCAN_DELAY_MS)
-    }
-
-    private fun refreshObservers() {
-        val desiredPaths = directory.walkTopDown()
-            .filter { it.isDirectory }
-            .map { it.absolutePath }
-            .toSet()
-
-        observers.keys
-            .filterNot { it in desiredPaths }
-            .forEach { path -> observers.remove(path)?.stopWatching() }
-
-        desiredPaths
-            .filterNot { it in observers }
-            .forEach { path ->
-                val mask = FileObserver.CLOSE_WRITE or
-                    FileObserver.CREATE or
-                    FileObserver.MOVED_TO or
-                    FileObserver.DELETE or
-                    FileObserver.MOVED_FROM
-                observers[path] = object : FileObserver(path, mask) {
-                    override fun onEvent(event: Int, childPath: String?) {
-                        scheduleRescan()
-                    }
-                }.also { it.startWatching() }
-            }
-    }
-
-    private fun syncInternal(): Boolean {
-        ensureDirectory()
-        var changed = false
-        val failedFiles = mutableSetOf<String>()
-
-        directory.walkTopDown()
-            .filter { it.isFile && it.extension.equals("json", ignoreCase = true) }
-            .map { file -> relativeSource(file) to file }
-            .filterNot { (source, _) -> source in RESERVED_FILES }
-            .sortedBy { (source, _) -> source.lowercase() }
-            .forEach { (source, file) ->
-                runCatching { syncFile(file, source) }
-                    .onSuccess { if (it) changed = true }
-                    .onFailure {
-                        failedFiles += source
-                        Log.w(TAG, "Ignoring invalid shared bank $source: ${it.message}")
-                    }
-            }
-
-        bankManager.getBanks().forEach { bank ->
-            val source = sourceForBank(bank.id) ?: defaultFileName(bank.id).also {
-                bind(bank.id, it)
-            }
-            if (source !in failedFiles) {
-                runCatching { writeBankSnapshot(bank.id, source) }
-                    .onFailure { Log.e(TAG, "Unable to refresh shared bank $source", it) }
-            }
-        }
-        return changed
-    }
-
-    private fun syncFile(file: File, source: String): Boolean {
-        require(file.length() <= MAX_BANK_FILE_BYTES) { "题库文件过大" }
-        val text = file.readText(Charsets.UTF_8)
-        val fallbackName = source.substringBeforeLast('.', source)
-        val parsed = parseBank(text, fallbackName)
-
-        val bankId = parsed.bankId?.trim()?.takeIf { it.isNotEmpty() }
-            ?: bankForFile(source)
-            ?: UUID.randomUUID().toString()
-        require(bankId != BankManager.MIXED_ID) { "保留 bankId 不可用于题库" }
-        require(bankId.matches(SAFE_BANK_ID)) { "bankId 含非法字符: $bankId" }
-
-        val existingSource = sourceForBank(bankId)
-        if (existingSource != null && existingSource != source) {
-            val existingFile = File(directory, existingSource)
-            if (existingFile.exists()) {
-                Log.w(TAG, "Duplicate bankId $bankId in $source; keeping $existingSource")
-                return false
-            }
-        }
-        bind(bankId, source)
-
-        val normalized = parsed.questions.map { question ->
-            if (question.type == null && question.answer.length > 1) {
-                question.copy(type = "multi")
-            } else {
-                question
-            }
-        }
-        validateQuestions(normalized)
-
-        val changed = bankManager.reconcileExternalBank(
-            bankId = bankId,
-            name = parsed.name.ifBlank { fallbackName },
-            questions = normalized
-        )
-        writeBankSnapshot(bankId, source)
-        return changed
-    }
-
-    private fun parseBank(text: String, fallbackName: String): ParsedBank {
-        val root = JsonParser.parseString(text)
-        if (root.isJsonArray) {
-            val questions = QuestionLoader.parseQuestions(text)
-            require(questions.isNotEmpty()) { "题库为空" }
-            return ParsedBank(
-                bankId = null,
-                name = fallbackName,
-                isBuiltin = false,
-                questions = questions
-            )
-        }
-
-        require(root.isJsonObject) { "题库必须是 JSON 数组或 questionBank 对象" }
-        val payload = gson.fromJson(root, BankFilePayload::class.java)
-            ?: error("无法解析题库")
-        require(payload.schemaVersion == SCHEMA_VERSION) {
-            "不支持的 schemaVersion: ${payload.schemaVersion}"
-        }
-        require(payload.kind == KIND_QUESTION_BANK) { "JSON 对象不是 questionBank" }
-        require(payload.questions.isNotEmpty()) { "题库为空" }
-        return ParsedBank(
-            bankId = payload.bankId,
-            name = payload.name.ifBlank { fallbackName },
-            isBuiltin = payload.isBuiltin,
-            questions = payload.questions.map { it.toQuestion() }
-        )
-    }
-
-    private fun validateQuestions(questions: List<Question>) {
-        val stableIds = mutableSetOf<String>()
-        questions.forEachIndexed { index, question ->
-            require(question.question.isNotBlank()) { "第 ${index + 1} 题缺少题目内容" }
-            require(question.options.size >= 2) { "第 ${index + 1} 题至少需要 2 个选项" }
-            require(question.options.values.none { it.isBlank() }) { "第 ${index + 1} 题存在空选项" }
-            require(question.answer.isNotBlank()) { "第 ${index + 1} 题缺少答案" }
-            val answerKeys = question.answer.uppercase().map { it.toString() }
-            require(answerKeys.all { it in question.options.keys }) { "第 ${index + 1} 题答案包含无效选项" }
-            if (question.type == "single") require(answerKeys.size == 1) {
-                "第 ${index + 1} 题单选答案只能有 1 个选项"
-            }
-            if (question.type == "multi") require(answerKeys.size >= 2) {
-                "第 ${index + 1} 题多选答案至少有 2 个选项"
-            }
-            require(stableIds.add(question.id)) {
-                "第 ${index + 1} 题与前面的题目具有相同稳定标识 ${question.id}"
-            }
-        }
-    }
-
-    private fun writeBankSnapshot(bankId: String, sourceOverride: String? = null): Boolean {
-        val bank = bankManager.getBanks().firstOrNull { it.id == bankId } ?: return false
-        val source = sourceOverride ?: sourceForBank(bankId) ?: defaultFileName(bankId).also {
-            bind(bankId, it)
-        }
-        val target = File(directory, source)
-        target.parentFile?.let { parent ->
-            if (!parent.exists()) require(parent.mkdirs()) { "无法创建题库目录 ${parent.absolutePath}" }
-        }
-        val payload = BankFilePayload(
-            bankId = bank.id,
-            name = bank.name,
-            isBuiltin = bank.isBuiltin,
-            questions = bankManager.loadQuestions(bank.id).map { it.toFileQuestion() }
-        )
-        val desired = gson.toJson(payload) + "\n"
-        if (target.exists() && target.readText(Charsets.UTF_8) == desired) return false
-        target.writeText(desired, Charsets.UTF_8)
-        return true
+        worker.postDelayed(rescanRunnable, 400L)
     }
 
     private fun ensureDirectory() {
         if (!directory.exists()) {
-            require(directory.mkdirs()) { "无法创建共享题库目录 ${directory.absolutePath}" }
+            if (!directory.mkdirs()) throw Exception("无法创建共享题库目录 ${directory.absolutePath}")
         }
-        require(directory.isDirectory) { "共享题库路径不是目录 ${directory.absolutePath}" }
+        if (!directory.isDirectory) throw Exception("共享题库路径不是目录")
+    }
+
+    private fun isSafePath(file: File): Boolean {
+        return try {
+            val root = directory.canonicalFile
+            val target = file.canonicalFile
+            val rootPath = root.path.trimEnd(File.separatorChar) + File.separator
+            target.path.startsWith(rootPath)
+        } catch (_: Exception) { false }
     }
 
     private fun relativeSource(file: File): String {
         val root = directory.canonicalFile
         val target = file.canonicalFile
         val rootPrefix = root.path.trimEnd(File.separatorChar) + File.separator
-        require(target.path.startsWith(rootPrefix)) { "题库文件不在共享目录内: ${target.path}" }
+        require(target.path.startsWith(rootPrefix)) { "题库文件不在共享目录内" }
         return target.path.removePrefix(rootPrefix).replace(File.separatorChar, '/')
     }
 
     private fun notifyListeners() {
-        mainHandler.post {
-            listeners.forEach { listener -> runCatching { listener() } }
-        }
+        mainHandler.post { listeners.forEach { runCatching { it() } } }
     }
 
     private fun bind(bankId: String, source: String) {
@@ -346,89 +394,76 @@ internal class ExternalBankSyncManager(
     }
 
     private fun sourceForBank(bankId: String): String? = prefs.getString(bankKey(bankId), null)
-
     private fun bankForFile(source: String): String? = prefs.getString(fileKey(source), null)
+    private fun bankKey(bankId: String) = "bank::$bankId"
+    private fun fileKey(source: String) = "file::$source"
+    private fun defaultFileName(bankId: String) = "bank_$bankId.json"
 
-    private fun bankKey(bankId: String): String = "bank::$bankId"
-
-    private fun fileKey(source: String): String = "file::$source"
-
-    private fun defaultFileName(bankId: String): String = "bank_$bankId.json"
-
-    private fun FileQuestion.toQuestion(): Question {
-        return Question(
-            tag = tag,
-            number = number,
-            question = question,
-            options = options,
-            answer = answer.uppercase(),
-            explanation = explanation,
-            type = type,
-            year = year,
-            month = month,
-            dbId = dbId?.toLongOrNull()?.takeIf { it > 0 } ?: 0L
-        )
+    private fun parseBankId(file: File): String? {
+        return try {
+            val root = JsonParser.parseString(file.readText(Charsets.UTF_8))
+            if (!root.isJsonObject) return null
+            root.asJsonObject.get("bankId")?.takeIf { !it.isJsonNull }?.asString
+                ?.trim()?.takeIf { it.matches(Regex("[A-Za-z0-9._-]{1,120}")) && it != AppRepositoryConstants.MIXED_ID }
+        } catch (_: Exception) { null }
     }
 
-    private fun Question.toFileQuestion(): FileQuestion {
-        return FileQuestion(
-            dbId = dbId.takeIf { it > 0 }?.toString(),
-            tag = tag,
-            number = number,
-            question = question,
-            options = options,
-            answer = answer,
-            explanation = explanation,
-            type = type,
-            year = year,
-            month = month
-        )
+    private fun parseBankName(file: File): String {
+        return try {
+            val root = JsonParser.parseString(file.readText(Charsets.UTF_8))
+            if (!root.isJsonObject) return ""
+            root.asJsonObject.get("name")?.takeIf { !it.isJsonNull }?.asString.orEmpty()
+        } catch (_: Exception) { "" }
     }
 
-    private data class ParsedBank(
-        val bankId: String?,
-        val name: String,
-        val isBuiltin: Boolean,
-        val questions: List<Question>
-    )
+    fun loadConflicts(): List<FileConflict> {
+        val json = prefs.getString("conflicts", null) ?: return emptyList()
+        return try {
+            gson.fromJson(json, object : TypeToken<List<FileConflict>>() {}.type) ?: emptyList()
+        } catch (_: Exception) { emptyList() }
+    }
 
-    private data class BankFilePayload(
-        val schemaVersion: Int = SCHEMA_VERSION,
-        val kind: String = KIND_QUESTION_BANK,
-        val bankId: String? = null,
-        val name: String = "",
-        val isBuiltin: Boolean = false,
-        val questions: List<FileQuestion> = emptyList()
-    )
+    private fun saveConflicts(list: List<FileConflict>) {
+        prefs.edit().putString("conflicts", gson.toJson(list)).apply()
+        _status.value = _status.value.copy(conflicts = list.size)
+    }
 
-    private data class FileQuestion(
-        val dbId: String? = null,
-        val tag: String? = null,
-        val number: Int = 0,
-        val question: String = "",
-        val options: Map<String, String> = emptyMap(),
-        val answer: String = "",
-        val explanation: String? = null,
-        val type: String? = null,
-        val year: String? = null,
-        val month: String? = null
-    )
+    suspend fun resolveConflictUseRemote(conflict: FileConflict) {
+        val remoteFile = File(directory, conflict.remoteFile)
+        if (!remoteFile.exists() || !isSafePath(remoteFile)) throw Exception("冲突文件不存在")
+        val preview = repo.importExportManager.preview(remoteFile.name, remoteFile.readBytes(), ImportExportManager.Format.JSON)
+        val result = repo.importBankFromQuestions(
+            bankName = repo.getBank(conflict.bankId)?.name ?: preview.sourceName,
+            questions = preview.questions,
+            strategy = ImportStrategy.OVERWRITE,
+            bankId = conflict.bankId,
+            sourceUrl = File(directory, conflict.source).absolutePath,
+            archiveMissing = true
+        )
+        val target = File(directory, conflict.source)
+        val temp = File(target.parentFile, ".${target.name}.tmp-${System.currentTimeMillis()}")
+        remoteFile.copyTo(temp, overwrite = true)
+        if (!temp.renameTo(target)) { temp.copyTo(target, overwrite = true); temp.delete() }
+        saveConflicts(loadConflicts().filterNot { it.id == conflict.id })
+        repo.logSync("external", "冲突已处理（使用文件夹版本）: ${conflict.source}")
+        notifyListeners()
+    }
+
+    suspend fun resolveConflictKeepLocal(conflict: FileConflict) {
+        writeBankSnapshot(conflict.bankId, conflict.source)
+        saveConflicts(loadConflicts().filterNot { it.id == conflict.id })
+        repo.logSync("external", "冲突已处理（保留本地版本）: ${conflict.source}")
+        notifyListeners()
+    }
+
+    private fun sha256(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
     companion object {
         private const val TAG = "LearnHelperBankSync"
         private const val PREFS_NAME = "external_bank_sync"
-        private const val DIRECTORY_NAME = "LearnHelperCodex"
-        private const val SCHEMA_VERSION = 1
-        private const val KIND_QUESTION_BANK = "questionBank"
-        private const val RESCAN_DELAY_MS = 250L
-        private const val WRITE_COALESCE_DELAY_MS = 120L
+        const val DIRECTORY_NAME = "LearnHelperCodex"
         private const val MAX_BANK_FILE_BYTES = 32L * 1024L * 1024L
-        private val SAFE_BANK_ID = Regex("[A-Za-z0-9._-]{1,120}")
-        private val RESERVED_FILES = setOf(
-            "manifest.json",
-            "wrong_questions.json",
-            "bank_new.json",
-            "bridge_status.json"
-        )
+        private val RESERVED_FILES = setOf("manifest.json", "wrong_questions.json", "bank_new.json")
     }
 }

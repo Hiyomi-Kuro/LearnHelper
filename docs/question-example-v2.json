@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 2,
+  "kind": "questionBank",
+  "bankId": "demo_bank_v2",
+  "name": "示例题库 v2",
+  "description": "展示扩展题型与稳定 ID 的示例（旧版 JSON 数组仍可直接导入）",
+  "questions": [
+    {
+      "uuid": "5d1f94a0-6f7c-5aa0-8ff6-31a1a1a2b001",
+      "tag": "心血管",
+      "number": 1,
+      "question": "典型心绞痛发作时，首选的缓解药物是（ ）。",
+      "options": { "A": "硝酸甘油", "B": "阿司匹林", "C": "美托洛尔", "D": "地高辛" },
+      "answer": "A",
+      "type": "single",
+      "difficulty": 2,
+      "tags": ["心绞痛", "药物治疗"],
+      "knowledgePoints": ["冠心病"],
+      "explanation": "硝酸甘油舌下含服可迅速扩张冠脉及外周血管，缓解心绞痛。",
+      "source": "示例资料",
+      "reference": "内科学示例章节",
+      "score": 1.0
+    },
+    {
+      "uuid": "5d1f94a0-6f7c-5aa0-8ff6-31a1a1a2b002",
+      "tag": "诊断学",
+      "number": 2,
+      "question": "判断：正常成人安静状态下心率为 60～100 次/分。",
+      "options": { "A": "正确", "B": "错误" },
+      "answer": "A",
+      "type": "judge",
+      "difficulty": 1,
+      "knowledgePoints": ["生命体征"]
+    },
+    {
+      "uuid": "5d1f94a0-6f7c-5aa0-8ff6-31a1a1a2b003",
+      "tag": "生理学",
+      "number": 3,
+      "question": "正常成人每搏输出量约为 ___ mL。",
+      "options": {},
+      "answer": "70|60-80",
+      "type": "fill",
+      "difficulty": 2,
+      "knowledgePoints": ["心脏泵血功能"]
+    },
+    {
+      "uuid": "5d1f94a0-6f7c-5aa0-8ff6-31a1a1a2b004",
+      "tag": "循环系统",
+      "number": 4,
+      "question": "请按血液流动顺序排列：A.右心房 B.左心室 C.肺动脉 D.主动脉",
+      "options": { "A": "右心房", "B": "左心室", "C": "肺动脉", "D": "主动脉" },
+      "answer": "A>C>B>D",
+      "type": "sorting",
+      "difficulty": 3,
+      "knowledgePoints": ["血液循环"]
+    },
+    {
+      "uuid": "5d1f94a0-6f7c-5aa0-8ff6-31a1a1a2b005",
+      "tag": "病例题",
+      "number": 5,
+      "groupId": "case_demo_1",
+      "question": "患者男，58岁，突发胸痛2小时。最可能的诊断是（ ）。",
+      "options": { "A": "急性心肌梗死", "B": "肺炎", "C": "气胸", "D": "胃炎" },
+      "answer": "A",
+      "type": "case",
+      "difficulty": 3,
+      "extraJson": { "sharedStem": "患者男，58岁，突发胸骨后压榨性疼痛2小时，伴大汗。" },
+      "knowledgePoints": ["急性心肌梗死"]
+    },
+    {
+      "uuid": "5d1f94a0-6f7c-5aa0-8ff6-31a1a1a2b006",
+      "tag": "共用备选答案",
+      "number": 6,
+      "groupId": "b1_demo_1",
+      "question": "治疗心绞痛急性发作首选（ ）。",
+      "options": {},
+      "answer": "A",
+      "type": "shared_options",
+      "difficulty": 2,
+      "extraJson": {
+        "sharedOptions": { "A": "硝酸甘油", "B": "阿司匹林", "C": "华法林", "D": "肾上腺素" }
+      }
+    }
+  ]
+}

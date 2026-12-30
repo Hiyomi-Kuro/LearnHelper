@@ -3,9 +3,8 @@ package com.kaori.learnhelper.ui.screen
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,41 +13,28 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Tab
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,561 +42,320 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.kaori.learnhelper.data.ChatMessage
-import com.kaori.learnhelper.data.ChatStorage
-import com.kaori.learnhelper.data.PreferenceManager
+import com.kaori.learnhelper.data.AppRepository
+import com.kaori.learnhelper.data.ImportExportManager
 import com.kaori.learnhelper.data.Question
-import com.kaori.learnhelper.data.QuizSummaryItem
-import com.kaori.learnhelper.data.SummaryManager
-import com.kaori.learnhelper.data.WrongDetail
-import com.kaori.learnhelper.data.db.AppDatabase
-import com.kaori.learnhelper.network.QwenApi
-import com.kaori.learnhelper.ui.theme.LearnHelperTheme
-import com.google.gson.GsonBuilder
+import com.kaori.learnhelper.data.WrongQuestionItem
+import com.kaori.learnhelper.ui.components.SearchField
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
+private val ERROR_TAGS = listOf("知识不足", "概念混淆", "审题失误", "猜测", "其他")
+
 @Composable
-fun SummaryScreen(
-    allQuestions: List<Question>,
-    prefManager: PreferenceManager,
-    chatStorage: ChatStorage,
-    summaryManager: SummaryManager,
-    qwenApi: QwenApi,
-    isActive: Boolean = true,
-    onOpenAiChat: (Question) -> Unit,
+fun WrongBookPanel(
+    repo: AppRepository,
+    refreshKey: Int,
+    onOpenAiChat: (Long) -> Unit,
     onStartReview: (List<Question>) -> Unit,
-    onEditQuestion: ((Question) -> Unit)? = null,
-    onDeleteQuestion: ((Question) -> Unit)? = null
+    onDataChanged: () -> Unit
 ) {
     val context = LocalContext.current
-    val db = remember { AppDatabase.getInstance(context) }
-    val wrongAnswerDao = remember { db.wrongAnswerDao() }
-    val customExplanationDao = remember { db.customExplanationDao() }
-
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
-    var refreshTrigger by remember { mutableIntStateOf(0) }
-
-    // Auto-refresh when tab becomes active (picks up changes from other screens)
-    LaunchedEffect(isActive) {
-        if (isActive) refreshTrigger++
-    }
-
-    val wrongQuestionIds = remember(refreshTrigger) { wrongAnswerDao.getAllQuestionIds().toSet() }
-    val wrongQuestions = remember(refreshTrigger, allQuestions) {
-        allQuestions.filter { it.dbId in wrongQuestionIds }
-    }
-    val chatQuestionIds = remember(refreshTrigger) { chatStorage.getAllChatQuestionIds().toSet() }
-    val chatQuestions = remember(chatQuestionIds, allQuestions) {
-        allQuestions.filter { it.dbId in chatQuestionIds }
-    }
-    val summaries = remember(refreshTrigger) { summaryManager.getAllSummaries() }
-
-    Scaffold(
-        topBar = {
-            Column {
-                TopAppBar(title = { Text("总结") })
-                PrimaryTabRow(selectedTabIndex = selectedTab) {
-                    Tab(selected = selectedTab == 0, onClick = { selectedTab = 0 },
-                        text = { Text("错题 (${wrongQuestions.size})") })
-                    Tab(selected = selectedTab == 1, onClick = { selectedTab = 1 },
-                        text = { Text("AI 问答 (${chatQuestions.size})") })
-                    Tab(selected = selectedTab == 2, onClick = { selectedTab = 2 },
-                        text = { Text("刷题记录 (${summaries.size})") })
-                }
-            }
-        },
-        floatingActionButton = {
-            if (selectedTab == 0 && wrongQuestions.isNotEmpty()) {
-                ExtendedFloatingActionButton(
-                    onClick = { onStartReview(wrongQuestions) },
-                    icon = { Icon(Icons.Default.Refresh, null) },
-                    text = { Text("复习错题") }
-                )
-            }
-        }
-    ) { padding ->
-        when (selectedTab) {
-            0 -> WrongQuestionsTab(wrongQuestions, customExplanationDao, onOpenAiChat, onEditQuestion, onDeleteQuestion,
-                onRemoveWrong = { wrongAnswerDao.deleteByQuestionId(it); refreshTrigger++ },
-                modifier = Modifier.padding(padding))
-            1 -> AiChatHistoryTab(chatQuestions, chatStorage, onOpenAiChat,
-                onDeleteChat = { chatStorage.deleteMessages(it); refreshTrigger++ },
-                modifier = Modifier.padding(padding))
-            2 -> QuizSummariesTab(summaries, summaryManager, qwenApi, prefManager,
-                onDelete = { summaryManager.deleteSummary(it); refreshTrigger++ },
-                onUpdated = { refreshTrigger++ },
-                modifier = Modifier.padding(padding))
-        }
-    }
-}
-
-// ==================== Tab 0: Wrong Questions ====================
-
-@Composable
-private fun WrongQuestionsTab(
-    wrongQuestions: List<Question>,
-    customExplanationDao: com.kaori.learnhelper.data.db.CustomExplanationDao,
-    onOpenAiChat: (Question) -> Unit,
-    onEditQuestion: ((Question) -> Unit)?,
-    onDeleteQuestion: ((Question) -> Unit)?,
-    onRemoveWrong: (Long) -> Unit,
-    modifier: Modifier
-) {
-    val context = LocalContext.current
-    val gson = remember { GsonBuilder().setPrettyPrinting().create() }
-    var exportingQuestion by remember { mutableStateOf<Question?>(null) }
-
-    val exportQuestionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/json")
-    ) { uri ->
-        val question = exportingQuestion
-        if (uri != null && question != null) {
-            try {
-                context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { writer ->
-                    writer.write(gson.toJson(listOf(question)))
-                } ?: throw Exception("无法创建文件")
-                Toast.makeText(context, "错题已导出", Toast.LENGTH_SHORT).show()
-            } catch (e: Exception) {
-                Toast.makeText(context, "导出失败: ${e.message}", Toast.LENGTH_LONG).show()
-            }
-        }
-        exportingQuestion = null
-    }
-
-    if (wrongQuestions.isEmpty()) {
-        EmptyState("暂无错题", "答错的题目会自动收录到这里", modifier)
-    } else {
-        LazyColumn(modifier = modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 80.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(wrongQuestions, key = { it.dbId }) { question ->
-                var expanded by rememberSaveable(question.dbId) { mutableStateOf(false) }
-                Card(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(question.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.height(4.dp))
-                        Text(question.question, maxLines = if (expanded) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
-                        if (expanded) {
-                            Spacer(Modifier.height(12.dp))
-                            question.options.entries.sortedBy { it.key }.forEach { (k, v) ->
-                                val isCorrect = k in question.correctAnswerSet
-                                Text("$k. $v", color = if (isCorrect) Color(0xFF4CAF50) else MaterialTheme.colorScheme.onSurface,
-                                    fontWeight = if (isCorrect) FontWeight.Bold else FontWeight.Normal, style = MaterialTheme.typography.bodyMedium)
-                            }
-                            Spacer(Modifier.height(8.dp))
-                            Text("正确答案: ${question.answer}", fontWeight = FontWeight.Bold, color = Color(0xFF4CAF50))
-                            if (!question.explanationText.isNullOrBlank()) {
-                                Spacer(Modifier.height(8.dp))
-                                Text("解析: ${question.explanationText}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            val custom = remember(question.dbId) { customExplanationDao.findByQuestionId(question.dbId)?.content }
-                            if (custom != null) {
-                                Spacer(Modifier.height(8.dp))
-                                Text("AI 解析:", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                                MarkdownText(text = custom, style = MaterialTheme.typography.bodySmall)
-                            }
-                            Spacer(Modifier.height(8.dp))
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                                if (onEditQuestion != null) TextButton(onClick = { onEditQuestion(question) }) { Text("编辑") }
-                                if (onDeleteQuestion != null) TextButton(onClick = { onDeleteQuestion(question) }) { Text("删除") }
-                                TextButton(onClick = {
-                                    exportingQuestion = question
-                                    val safeTag = question.displayTag.ifBlank { "未分类" }.replace(Regex("""[\\/:*?"<>|]"""), "_")
-                                    exportQuestionLauncher.launch("${safeTag}_${question.number}.json")
-                                }) { Text("导出") }
-                                TextButton(onClick = { onOpenAiChat(question) }) { Text("问 AI") }
-                                TextButton(onClick = { onRemoveWrong(question.dbId) }) { Text("移除", color = MaterialTheme.colorScheme.error) }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-// ==================== Tab 1: AI Chat History ====================
-
-@Composable
-private fun AiChatHistoryTab(
-    chatQuestions: List<Question>,
-    chatStorage: ChatStorage,
-    onOpenAiChat: (Question) -> Unit,
-    onDeleteChat: (Long) -> Unit,
-    modifier: Modifier
-) {
-    if (chatQuestions.isEmpty()) {
-        EmptyState("暂无问答记录", "刷题时点击\"问 AI\"开始答疑", modifier)
-    } else {
-        LazyColumn(modifier = modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(chatQuestions, key = { "chat_${it.dbId}" }) { question ->
-                val lastMsg = remember(question.dbId) { chatStorage.getLastMessage(question.dbId) }
-                val msgCount = remember(question.dbId) { chatStorage.getMessageCount(question.dbId) }
-                Card(onClick = { onOpenAiChat(question) }, modifier = Modifier.fillMaxWidth()) {
-                    Row(modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(question.title.ifBlank { "题目" }, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(question.question, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            if (lastMsg != null) {
-                                Spacer(Modifier.height(4.dp))
-                                Text("${if (lastMsg.role == "user") "你" else "AI"}: ${lastMsg.content.take(60).replace('\n', ' ')}", maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                            }
-                            Text("$msgCount 条对话", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        IconButton(onClick = { onDeleteChat(question.dbId) }) {
-                            Icon(Icons.Default.Delete, "删除记录", tint = MaterialTheme.colorScheme.error)
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-// ==================== Tab 2: Quiz Summaries ====================
-
-@Composable
-private fun QuizSummariesTab(
-    summaries: List<QuizSummaryItem>,
-    summaryManager: SummaryManager,
-    qwenApi: QwenApi,
-    prefManager: PreferenceManager,
-    onDelete: (Long) -> Unit,
-    onUpdated: () -> Unit,
-    modifier: Modifier
-) {
-    // Track which summary is open in detail view
-    var detailSummaryId by rememberSaveable { mutableStateOf<Long?>(null) }
-
-    if (detailSummaryId != null) {
-        val summary = summaries.find { it.id == detailSummaryId }
-        if (summary != null) {
-            SummaryDetailView(
-                summary = summary,
-                summaryManager = summaryManager,
-                qwenApi = qwenApi,
-                prefManager = prefManager,
-                onBack = { detailSummaryId = null; onUpdated() },
-                onDelete = { onDelete(summary.id); detailSummaryId = null },
-                modifier = modifier
-            )
-            return
-        } else {
-            detailSummaryId = null
-        }
-    }
-
-    if (summaries.isEmpty()) {
-        EmptyState("暂无刷题记录", "完成一次刷题后记录会自动保存", modifier)
-    } else {
-        LazyColumn(modifier = modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(summaries, key = { it.id }) { summary ->
-                val dateStr = remember(summary.timestamp) {
-                    SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(summary.timestamp))
-                }
-                val accuracyColor = when {
-                    summary.accuracy >= 0.8f -> Color(0xFF4CAF50)
-                    summary.accuracy >= 0.6f -> Color(0xFFFF9800)
-                    else -> Color(0xFFF44336)
-                }
-
-                Card(onClick = { detailSummaryId = summary.id }, modifier = Modifier.fillMaxWidth()) {
-                    Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(dateStr, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                            Text("共 ${summary.totalCount} 题  对 ${summary.correctCount}  错 ${summary.wrongCount}",
-                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            if (summary.aiAnalysis != null) {
-                                Text("已生成 AI 分析", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                            }
-                        }
-                        Text("${"%.0f".format(summary.accuracy * 100)}%",
-                            style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = accuracyColor)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SummaryDetailView(
-    summary: QuizSummaryItem,
-    summaryManager: SummaryManager,
-    qwenApi: QwenApi,
-    prefManager: PreferenceManager,
-    onBack: () -> Unit,
-    onDelete: () -> Unit,
-    modifier: Modifier = Modifier
-) {
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
-    var aiAnalysis by remember { mutableStateOf(summary.aiAnalysis) }
-    var streamingAnalysis by remember { mutableStateOf("") }
-    var isAnalyzing by remember { mutableStateOf(false) }
-    var analyzeError by remember { mutableStateOf<String?>(null) }
+    var includeArchived by remember { mutableStateOf(false) }
+    var search by remember { mutableStateOf("") }
+    var sort by remember { mutableStateOf("recent") }
+    var errorTagFilter by remember { mutableStateOf<String?>(null) }
+    var items by remember { mutableStateOf<List<WrongQuestionItem>>(emptyList()) }
+    var selected by remember { mutableStateOf(setOf<Long>()) }
+    var selectionMode by remember { mutableStateOf(false) }
+    var showSortMenu by remember { mutableStateOf(false) }
+    var editingNoteFor by remember { mutableStateOf<WrongQuestionItem?>(null) }
+    var editingNote by remember { mutableStateOf("") }
+    var editingTag by remember { mutableStateOf<String?>(null) }
+    var confirmDelete by remember { mutableStateOf<WrongQuestionItem?>(null) }
+    var expandedId by remember { mutableStateOf<Long?>(null) }
 
-    val dateStr = remember(summary.timestamp) {
-        SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(summary.timestamp))
-    }
-    val exportFileName = remember(summary.timestamp) {
-        SimpleDateFormat("yyyy-MM-dd_HH-mm", Locale.getDefault()).format(Date(summary.timestamp)) + ".md"
-    }
-
-    val exportMarkdown = remember(summary) {
-        buildString {
-            append("# 刷题记录\n\n")
-            append("- 时间：$dateStr\n")
-            append("- 总计：${summary.totalCount}\n")
-            append("- 正确：${summary.correctCount}\n")
-            append("- 错误：${summary.wrongCount}\n")
-            append("- 正确率：${"%.1f".format(summary.accuracy * 100)}%\n\n")
-            append("## 错题详情 (${summary.wrongDetails.size})\n\n")
-            summary.wrongDetails.forEachIndexed { index, detail ->
-                append("### ${index + 1}. ${detail.question}\n\n")
-                detail.options.entries.sortedBy { it.key }.forEach { (key, value) ->
-                    append("- $key. $value\n")
-                }
-                append("\n**你的答案：** ${detail.userAnswer}\n\n")
-                append("**正确答案：** ${detail.correctAnswer}\n\n")
-                if (!detail.explanation.isNullOrBlank()) {
-                    append("**解析：** ${detail.explanation}\n\n")
-                }
-                append("---\n\n")
-            }
-        }
-    }
-
-    val exportLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("text/markdown")
-    ) { uri ->
-        if (uri != null) {
-            scope.launch {
-                try {
-                    context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { writer ->
-                        writer.write(exportMarkdown)
-                    } ?: throw Exception("无法创建文件")
-                    Toast.makeText(context, "记录已导出", Toast.LENGTH_SHORT).show()
-                } catch (e: Exception) {
-                    Toast.makeText(context, "导出失败: ${e.message}", Toast.LENGTH_LONG).show()
-                }
-            }
-        }
-    }
-
-    val accuracyColor = when {
-        summary.accuracy >= 0.8f -> Color(0xFF4CAF50)
-        summary.accuracy >= 0.6f -> Color(0xFFFF9800)
-        else -> Color(0xFFF44336)
-    }
-
-    fun generateAiAnalysis() {
-        if (isAnalyzing) return
-        isAnalyzing = true
-        analyzeError = null
-        streamingAnalysis = ""
-
-        val prompt = buildString {
-            append("刷题结果: ${summary.totalCount}题 对${summary.correctCount} 错${summary.wrongCount} 正确率${"%.0f".format(summary.accuracy * 100)}%\n\n")
-            if (summary.wrongDetails.isNotEmpty()) {
-                append("错题:\n")
-                summary.wrongDetails.forEachIndexed { i, d ->
-                    append("${i + 1}. ${d.question}\n")
-                    d.options.entries.sortedBy { it.key }.forEach { (k, v) ->
-                        append("  $k. $v\n")
-                    }
-                    append("  我选: ${d.userAnswer}  正确: ${d.correctAnswer}\n")
-                    if (!d.explanation.isNullOrBlank()) append("  解析: ${d.explanation}\n")
-                    append("\n")
-                }
-            }
-            append("请简洁分析:\n1. 一句话总评\n2. 每道错题涉及的知识点(一句话)\n3. 针对性复习建议(2-3条)")
-        }
-
-        scope.launch {
-            try {
-                val config = prefManager.getActiveLlmConfig() ?: throw Exception("请先配置大模型")
-                val params = prefManager.analysisPromptParams
-                val messages = listOf(
-                    ChatMessage("system", prefManager.analysisSystemPrompt),
-                    ChatMessage("user", prompt)
-                )
-                val sb = StringBuilder()
-                qwenApi.chatStream(messages, config, params).collect { delta ->
-                    sb.append(delta)
-                    streamingAnalysis = sb.toString()
-                }
-                qwenApi.lastUsage?.let { prefManager.addTokenUsage(config, it) }
-                aiAnalysis = sb.toString()
-                summaryManager.updateAiAnalysis(summary.id, sb.toString())
-                streamingAnalysis = ""
-            } catch (e: Exception) {
-                analyzeError = e.message ?: "分析失败"
-                streamingAnalysis = ""
-            } finally {
-                isAnalyzing = false
-            }
-        }
-    }
-
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp)
-    ) {
-        // Back button
-        TextButton(onClick = onBack) { Text("< 返回列表") }
-
-        Spacer(Modifier.height(8.dp))
-
-        // Stats card
-        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-            Column(modifier = Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(dateStr, style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(8.dp))
-                Text("${"%.1f".format(summary.accuracy * 100)}%",
-                    style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold, color = accuracyColor)
-                Text("正确率", style = MaterialTheme.typography.bodyMedium)
-                Spacer(Modifier.height(12.dp))
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("${summary.totalCount}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                        Text("总计", style = MaterialTheme.typography.bodySmall)
-                    }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("${summary.correctCount}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Color(0xFF4CAF50))
-                        Text("正确", style = MaterialTheme.typography.bodySmall)
-                    }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("${summary.wrongCount}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Color(0xFFF44336))
-                        Text("错误", style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            }
-        }
-
-        // Wrong details
-        if (summary.wrongDetails.isNotEmpty()) {
-            Spacer(Modifier.height(16.dp))
-            Text("错题详情 (${summary.wrongDetails.size})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(8.dp))
-            summary.wrongDetails.forEachIndexed { index, detail ->
-                Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Text("${index + 1}. ${detail.question}", style = MaterialTheme.typography.bodyMedium)
-                        Spacer(Modifier.height(4.dp))
-                        detail.options.entries.sortedBy { it.key }.forEach { (k, v) ->
-                            val isCorrect = k in detail.correctAnswer
-                            val isUser = k in detail.userAnswer
-                            val color = when {
-                                isCorrect -> Color(0xFF4CAF50)
-                                isUser -> Color(0xFFF44336)
-                                else -> MaterialTheme.colorScheme.onSurfaceVariant
-                            }
-                            Text("$k. $v${if (isUser && !isCorrect) " [你的答案]" else ""}${if (isCorrect) " [正确]" else ""}",
-                                style = MaterialTheme.typography.bodySmall, color = color,
-                                fontWeight = if (isCorrect || isUser) FontWeight.Bold else FontWeight.Normal)
-                        }
-                        if (!detail.explanation.isNullOrBlank()) {
-                            Spacer(Modifier.height(4.dp))
-                            Text("解析: ${detail.explanation}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                }
-            }
-        }
-
-        Spacer(Modifier.height(16.dp))
-        HorizontalDivider()
-        Spacer(Modifier.height(16.dp))
-
-        // AI Analysis section
-        val displayAnalysis = aiAnalysis ?: streamingAnalysis.ifEmpty { null }
-
-        if (displayAnalysis != null) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("AI 分析", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
-                if (isAnalyzing) {
-                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            if (isAnalyzing) {
-                StreamingMarkdownText(text = displayAnalysis, style = MaterialTheme.typography.bodyMedium)
-            } else {
-                MarkdownText(text = displayAnalysis, style = MaterialTheme.typography.bodyMedium)
-            }
-            if (!isAnalyzing) {
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(onClick = { generateAiAnalysis() }, modifier = Modifier.fillMaxWidth()) {
-                    Text("重新生成 AI 分析")
-                }
-            }
-        } else if (isAnalyzing) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                Spacer(Modifier.width(8.dp))
-                Text("AI 正在分析...", style = MaterialTheme.typography.bodyMedium)
-            }
-        } else {
-            Button(onClick = { generateAiAnalysis() }, modifier = Modifier.fillMaxWidth()) {
-                Text("生成 AI 分析")
-            }
-        }
-
-        if (analyzeError != null) {
-            Spacer(Modifier.height(8.dp))
-            Text(analyzeError!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-            OutlinedButton(onClick = { generateAiAnalysis() }) { Text("重试") }
-        }
-
-        Spacer(Modifier.height(24.dp))
-        OutlinedButton(onClick = { exportLauncher.launch(exportFileName) }, modifier = Modifier.fillMaxWidth()) {
-            Text("导出此记录")
-        }
-        Spacer(Modifier.height(8.dp))
-        OutlinedButton(onClick = onDelete, modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
-            Text("删除此记录")
-        }
-        Spacer(Modifier.height(32.dp))
-    }
-}
-
-@Composable
-private fun EmptyState(title: String, subtitle: String, modifier: Modifier) {
-    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(8.dp))
-            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
-
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-private fun SummaryScreenPreview() {
-    val ctx = LocalContext.current
-    LearnHelperTheme {
-        SummaryScreen(
-            allQuestions = sampleQuestions,
-            prefManager = PreferenceManager(ctx),
-            chatStorage = ChatStorage(ctx),
-            summaryManager = SummaryManager(ctx),
-            qwenApi = QwenApi(),
-            onOpenAiChat = {},
-            onStartReview = {}
+    suspend fun reload() {
+        items = repo.getWrongItems(
+            includeArchived = includeArchived,
+            filter = search,
+            sort = sort,
+            errorTag = errorTagFilter
         )
     }
+    LaunchedEffect(refreshKey, includeArchived, search, sort, errorTagFilter) { reload() }
+
+    val exportJsonLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) scope.launch {
+            runCatching {
+                val chosen = items.filter { it.question.dbId in selected }.ifEmpty { items }.map { it.question }
+                val bytes = repo.importExportManager.exportBytes(chosen, ImportExportManager.Format.JSON)
+                context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) } ?: error("无法写入")
+            }.onSuccess { Toast.makeText(context, "错题 JSON 已导出", Toast.LENGTH_SHORT).show() }
+                .onFailure { Toast.makeText(context, "导出失败: ${it.message}", Toast.LENGTH_LONG).show() }
+        }
+    }
+    val exportMdLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/markdown")) { uri ->
+        if (uri != null) scope.launch {
+            runCatching {
+                val chosen = items.filter { it.question.dbId in selected }.ifEmpty { items }
+                val md = buildString {
+                    append("# 错题本导出\n\n")
+                    chosen.forEachIndexed { i, item ->
+                        val q = item.question
+                        val w = item.entity
+                        append("## ${i + 1}. ${q.question}\n\n")
+                        q.options.entries.sortedBy { it.key }.forEach { (k, v) -> append("- **$k.** $v\n") }
+                        append("\n**答案：** ${q.answer}\n\n")
+                        append("**错误次数：** ${w.wrongCount} · **最近答错：** ${formatTime(w.lastWrongAt)}\n\n")
+                        if (!w.lastWrongOption.isNullOrBlank()) append("**最近错误选项：** ${w.lastWrongOption}\n\n")
+                        if (!w.errorTag.isNullOrBlank()) append("**错因：** ${w.errorTag}\n\n")
+                        if (!w.note.isNullOrBlank()) append("**备注：** ${w.note}\n\n")
+                        if (!q.explanation.isNullOrBlank()) append("**解析：** ${q.explanation}\n\n")
+                    }
+                }
+                context.contentResolver.openOutputStream(uri)?.use { it.write(md.toByteArray()) } ?: error("无法写入")
+            }.onSuccess { Toast.makeText(context, "错题 Markdown 已导出", Toast.LENGTH_SHORT).show() }
+                .onFailure { Toast.makeText(context, "导出失败: ${it.message}", Toast.LENGTH_LONG).show() }
+        }
+    }
+    val exportPdfLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
+        if (uri != null) scope.launch {
+            runCatching {
+                val chosen = items.filter { it.question.dbId in selected }.ifEmpty { items }.map { it.question }
+                val bytes = repo.importExportManager.exportBytes(chosen, ImportExportManager.Format.PDF)
+                context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) } ?: error("无法写入")
+            }.onSuccess { Toast.makeText(context, "错题 PDF 已导出", Toast.LENGTH_SHORT).show() }
+                .onFailure { Toast.makeText(context, "导出失败: ${it.message}", Toast.LENGTH_LONG).show() }
+        }
+    }
+
+    Column(Modifier.fillMaxSize()) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            SearchField(search, { search = it }, "搜索错题、标签、解析、备注")
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                FilterChip(selected = !includeArchived, onClick = { includeArchived = false }, label = { Text("错题") })
+                FilterChip(selected = includeArchived, onClick = { includeArchived = true }, label = { Text("归档") })
+                FilterChip(selected = selectionMode, onClick = { selectionMode = !selectionMode; selected = emptySet() }, label = { Text("批量") })
+                TextButton(onClick = { showSortMenu = true }) {
+                    Text("排序：" + when (sort) {
+                        "wrong_count" -> "错误次数"
+                        "mastery" -> "掌握程度"
+                        "time" -> "时间"
+                        else -> "最近"
+                    })
+                }
+                DropdownMenu(showSortMenu, onDismissRequest = { showSortMenu = false }) {
+                    listOf("recent" to "最近答错", "wrong_count" to "错误次数", "mastery" to "掌握程度", "time" to "时间").forEach { (k, l) ->
+                        DropdownMenuItem(text = { Text(l) }, onClick = { sort = k; showSortMenu = false })
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterChip(selected = errorTagFilter == null, onClick = { errorTagFilter = null }, label = { Text("全部错因") })
+                ERROR_TAGS.forEach { tag ->
+                    FilterChip(selected = errorTagFilter == tag, onClick = { errorTagFilter = if (errorTagFilter == tag) null else tag }, label = { Text(tag) })
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Button(onClick = {
+                    val qs = items.filter { !selectionMode || it.question.dbId in selected }.ifEmpty { items }.map { it.question }
+                    if (qs.isNotEmpty()) onStartReview(qs)
+                }, enabled = items.isNotEmpty(), modifier = Modifier.weight(1f)) { Text("开始错题复习") }
+                OutlinedButton(onClick = { exportJsonLauncher.launch("错题本.json") }, enabled = items.isNotEmpty()) { Text("JSON") }
+                OutlinedButton(onClick = { exportMdLauncher.launch("错题本.md") }, enabled = items.isNotEmpty()) { Text("MD") }
+                OutlinedButton(onClick = { exportPdfLauncher.launch("错题本.pdf") }, enabled = items.isNotEmpty()) { Text("PDF") }
+            }
+            if (selectionMode) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { selected = if (selected.size == items.size) emptySet() else items.map { it.question.dbId }.toSet() }) {
+                        Text(if (selected.size == items.size) "取消全选" else "全选")
+                    }
+                    TextButton(onClick = {
+                        scope.launch {
+                            repo.batchArchiveWrong(selected.toList(), archived = true)
+                            selected = emptySet()
+                            reload(); onDataChanged()
+                        }
+                    }, enabled = selected.isNotEmpty()) { Text("归档所选") }
+                    TextButton(onClick = {
+                        scope.launch {
+                            repo.batchArchiveWrong(selected.toList(), archived = false)
+                            selected = emptySet()
+                            reload(); onDataChanged()
+                        }
+                    }, enabled = selected.isNotEmpty()) { Text("恢复所选") }
+                    TextButton(onClick = {
+                        scope.launch {
+                            selected.forEach { repo.removeWrongManual(it) }
+                            selected = emptySet()
+                            reload(); onDataChanged()
+                        }
+                    }, enabled = selected.isNotEmpty()) { Text("移出错题本", color = MaterialTheme.colorScheme.error) }
+                }
+            }
+        }
+        if (items.isEmpty()) {
+            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Text(if (includeArchived) "暂无归档错题" else "暂无错题", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        } else {
+            LazyColumn(
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(items, key = { it.question.dbId }) { item ->
+                    val q = item.question
+                    val w = item.entity
+                    val expanded = expandedId == q.dbId || selectionMode
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(12.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (selectionMode) {
+                                    Checkbox(
+                                        checked = q.dbId in selected,
+                                        onCheckedChange = { checked ->
+                                            selected = if (checked) selected + q.dbId else selected - q.dbId
+                                        }
+                                    )
+                                }
+                                Column(Modifier.weight(1f).clickable { expandedId = if (expandedId == q.dbId) null else q.dbId }) {
+                                    Text(q.title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                    Text(q.question, maxLines = if (expanded) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
+                                    Text(
+                                        "错 ${w.wrongCount} 次 · 连对 ${w.correctStreak} 次" +
+                                            (w.errorTag?.let { " · $it" } ?: "") +
+                                            if (w.archived) " · 已归档" else "",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            if (expanded) {
+                                Spacer(Modifier.height(8.dp))
+                                q.options.entries.sortedBy { it.key }.forEach { (k, v) ->
+                                    val correct = k in q.correctAnswerSet
+                                    val wasWrong = w.lastWrongOption?.contains(k) == true
+                                    Text(
+                                        "$k. $v" + if (wasWrong) " [曾错选]" else "" + if (correct) " [正确]" else "",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = when {
+                                            correct -> Color(0xFF2E7D32)
+                                            wasWrong -> Color(0xFFC62828)
+                                            else -> MaterialTheme.colorScheme.onSurface
+                                        },
+                                        fontWeight = if (correct || wasWrong) FontWeight.Bold else FontWeight.Normal
+                                    )
+                                }
+                                Spacer(Modifier.height(4.dp))
+                                Text("答案：${q.answer}", fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
+                                if (!q.explanation.isNullOrBlank()) {
+                                    Spacer(Modifier.height(4.dp))
+                                    Text("解析：${q.explanation}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                if (!w.note.isNullOrBlank()) {
+                                    Spacer(Modifier.height(4.dp))
+                                    Text("备注：${w.note}", style = MaterialTheme.typography.bodySmall)
+                                }
+                                Text(
+                                    "首次答错 ${formatTime(w.firstWrongAt)} · 最近答错 ${formatTime(w.lastWrongAt)}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    TextButton(onClick = { onOpenAiChat(q.dbId) }) { Text("问 AI") }
+                                    TextButton(onClick = {
+                                        editingNoteFor = item
+                                        editingNote = w.note.orEmpty()
+                                        editingTag = w.errorTag
+                                    }) { Text("备注/错因") }
+                                    TextButton(onClick = {
+                                        scope.launch {
+                                            repo.archiveWrong(q.dbId, !w.archived)
+                                            reload(); onDataChanged()
+                                        }
+                                    }) { Text(if (w.archived) "恢复" else "归档") }
+                                    if (!w.archived) {
+                                        TextButton(onClick = {
+                                            scope.launch {
+                                                repo.removeWrongManual(q.dbId)
+                                                reload(); onDataChanged()
+                                            }
+                                        }) { Text("移出", color = MaterialTheme.colorScheme.error) }
+                                    } else {
+                                        TextButton(onClick = { confirmDelete = item }) { Text("彻底删除", color = MaterialTheme.colorScheme.error) }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    editingNoteFor?.let { item ->
+        AlertDialog(
+            onDismissRequest = { editingNoteFor = null },
+            title = { Text("错题备注与错因") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = editingNote,
+                        onValueChange = { editingNote = it },
+                        label = { Text("自定义错题备注") },
+                        minLines = 3,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Text("错因标记", style = MaterialTheme.typography.labelMedium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        ERROR_TAGS.forEach { tag ->
+                            FilterChip(
+                                selected = editingTag == tag,
+                                onClick = { editingTag = if (editingTag == tag) null else tag },
+                                label = { Text(tag) }
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val i = editingNoteFor ?: return@TextButton
+                    scope.launch {
+                        repo.updateWrongDetails(i.question.dbId, editingNote.trim().ifBlank { null }, editingTag)
+                        editingNoteFor = null
+                        reload(); onDataChanged()
+                    }
+                }) { Text("保存") }
+            },
+            dismissButton = { TextButton(onClick = { editingNoteFor = null }) { Text("取消") } }
+        )
+    }
+    confirmDelete?.let { item ->
+        AlertDialog(
+            onDismissRequest = { confirmDelete = null },
+            title = { Text("彻底删除错题记录") },
+            text = { Text("将永久删除该错题的记录与备注，题目本身不会删除。确定继续？") },
+            confirmButton = {
+                TextButton(onClick = {
+                    scope.launch {
+                        repo.removeWrongManual(item.question.dbId)
+                        confirmDelete = null
+                        reload(); onDataChanged()
+                    }
+                }) { Text("删除", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("取消") } }
+        )
+    }
+}
+
+private fun formatTime(timestamp: Long): String {
+    if (timestamp <= 0L) return "—"
+    return SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(timestamp))
 }

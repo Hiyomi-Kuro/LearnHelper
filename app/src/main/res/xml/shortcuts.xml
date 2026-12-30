@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="continue_quiz"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_continue"
+        android:shortcutLongLabel="@string/shortcut_continue">
+        <intent
+            android:action="com.kaori.learnhelper.action.CONTINUE_QUIZ"
+            android:targetPackage="com.kaori.learnhelper"
+            android:targetClass="com.kaori.learnhelper.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="wrong_book"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_wrong"
+        android:shortcutLongLabel="@string/shortcut_wrong">
+        <intent
+            android:action="com.kaori.learnhelper.action.OPEN_WRONG"
+            android:targetPackage="com.kaori.learnhelper"
+            android:targetClass="com.kaori.learnhelper.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="smart_review"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_review"
+        android:shortcutLongLabel="@string/shortcut_review">
+        <intent
+            android:action="com.kaori.learnhelper.action.OPEN_REVIEW"
+            android:targetPackage="com.kaori.learnhelper"
+            android:targetClass="com.kaori.learnhelper.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="mock_exam"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_exam"
+        android:shortcutLongLabel="@string/shortcut_exam">
+        <intent
+            android:action="com.kaori.learnhelper.action.START_MOCK_EXAM"
+            android:targetPackage="com.kaori.learnhelper"
+            android:targetClass="com.kaori.learnhelper.MainActivity" />
+    </shortcut>
+</shortcuts>

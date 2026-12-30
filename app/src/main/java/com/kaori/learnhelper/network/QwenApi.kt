@@ -4,7 +4,10 @@ import com.kaori.learnhelper.data.ChatMessage
 import com.kaori.learnhelper.data.ChatParams
 import com.kaori.learnhelper.data.LlmConfig
 import com.kaori.learnhelper.data.TokenUsage
+import com.google.gson.JsonParser
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
@@ -67,24 +70,14 @@ class QwenApi {
             params.maxTokens?.let { put("max_tokens", it) }
             params.temperature?.let { put("temperature", it.toDouble()) }
             params.topP?.let { put("top_p", it.toDouble()) }
+            applyCustomBody(this, config.customBodyJson)
         }
 
-        val request = Request.Builder()
-            .url("$baseUrl/chat/completions")
-            .header("Authorization", "Bearer ${config.apiKey}")
-            .header("Content-Type", "application/json")
-            .header("Accept", "text/event-stream")
-            .header("User-Agent", USER_AGENT)
-            .apply {
-                if (isOpenCodeGateway) {
-                    // OpenCode Go requires a stable per-conversation session header for routing/caching.
-                    header("x-opencode-session", sessionId)
-                }
-            }
-            .post(body.toString().toRequestBody(JSON_CONTENT_TYPE))
-            .build()
-
-        val response = client.newCall(request).execute()
+        val request = buildRequest(baseUrl, config, body.toString(), "text/event-stream", sessionId)
+        val call = client.newCall(request)
+        val job = currentCoroutineContext()[kotlinx.coroutines.Job]
+        job?.invokeOnCompletion { call.cancel() }
+        val response = call.execute()
 
         if (!response.isSuccessful) {
             val responseBody = response.body?.string() ?: ""
@@ -186,6 +179,131 @@ class QwenApi {
                 if (id.isNotEmpty()) result += id
             }
             result.distinct()
+        }
+    }
+
+    private fun buildRequest(
+        baseUrl: String,
+        config: LlmConfig,
+        body: String,
+        accept: String,
+        sessionId: String,
+        extraHeaders: Map<String, String> = emptyMap()
+    ): Request {
+        val builder = Request.Builder()
+            .url("$baseUrl/chat/completions")
+            .header("Authorization", "Bearer ${config.apiKey}")
+            .header("Content-Type", "application/json")
+            .header("Accept", accept)
+            .header("User-Agent", USER_AGENT)
+            .apply {
+                if (isOpenCodeGateway(baseUrl)) {
+                    header("x-opencode-session", sessionId)
+                }
+            }
+        parseHeaders(config.headersJson).forEach { (k, v) -> builder.header(k, v) }
+        extraHeaders.forEach { (k, v) -> builder.header(k, v) }
+        return builder.post(body.toRequestBody(JSON_CONTENT_TYPE)).build()
+    }
+
+    private fun parseHeaders(json: String?): Map<String, String> {
+        if (json.isNullOrBlank()) return emptyMap()
+        return try {
+            val obj = JsonParser.parseString(json).asJsonObject
+            obj.keySet().associateWith { obj.get(it).asString }
+        } catch (_: Exception) { emptyMap() }
+    }
+
+    private fun applyCustomBody(body: JSONObject, json: String?) {
+        if (json.isNullOrBlank()) return
+        try {
+            val obj = JSONObject(json)
+            obj.keys().forEach { key ->
+                if (!body.has(key)) body.put(key, obj.get(key))
+            }
+        } catch (_: Exception) { }
+    }
+
+    /** Non-streaming completion used by batch tasks, analysis reports, and structured extraction. */
+    suspend fun complete(
+        messages: List<ChatMessage>,
+        config: LlmConfig,
+        paramOverrides: ChatParams? = null,
+        sessionId: String = defaultSessionId,
+        responseFormatJson: String? = null
+    ): Pair<String, TokenUsage?> = withContext(Dispatchers.IO) {
+        if (config.apiKey.isBlank()) throw Exception("请先在设置中配置 API Key")
+        lastUsage = null
+        val baseUrl = normalizeBaseUrl(config.apiBaseUrl)
+        val params = paramOverrides?.mergeOver(config) ?: ChatParams(config.maxTokens, config.temperature, config.topP)
+        val arr = JSONArray()
+        messages.forEach { msg ->
+            arr.put(JSONObject().apply {
+                put("role", msg.role)
+                put("content", msg.content)
+            })
+        }
+        val body = JSONObject().apply {
+            put("model", config.apiModel)
+            put("messages", arr)
+            put("stream", false)
+            if (isDashScope(baseUrl)) put("enable_thinking", false)
+            params.maxTokens?.let { put("max_tokens", it) }
+            params.temperature?.let { put("temperature", it.toDouble()) }
+            params.topP?.let { put("top_p", it.toDouble()) }
+            if (!responseFormatJson.isNullOrBlank()) {
+                runCatching { put("response_format", JSONObject(responseFormatJson)) }
+            }
+            applyCustomBody(this, config.customBodyJson)
+        }
+        val request = buildRequest(baseUrl, config, body.toString(), "application/json", sessionId)
+        val call = client.newCall(request)
+        val job = currentCoroutineContext()[kotlinx.coroutines.Job]
+        job?.invokeOnCompletion { call.cancel() }
+        call.execute().use { response ->
+            val responseBody = response.body?.string().orEmpty()
+            if (!response.isSuccessful) {
+                val hint = when (response.code) {
+                    401 -> "（API Key 无效或已过期）"
+                    402 -> "（账户余额不足）"
+                    403 -> "（没有权限或未订阅）"
+                    429 -> "（请求过于频繁或额度已用尽）"
+                    else -> ""
+                }
+                throw Exception("API 错误 (${response.code})$hint: ${extractErrorMessage(responseBody)}")
+            }
+            val json = JSONObject(responseBody)
+            val text = json.optJSONArray("choices")
+                ?.optJSONObject(0)
+                ?.optJSONObject("message")
+                ?.optString("content")
+                .orEmpty()
+            val usage = parseUsage(json)
+            lastUsage = usage
+            text to usage
+        }
+    }
+
+    suspend fun testConnection(config: LlmConfig): com.kaori.learnhelper.data.ModelConnectionTestResult = withContext(Dispatchers.IO) {
+        val started = System.currentTimeMillis()
+        try {
+            val (text, _) = complete(
+                messages = listOf(ChatMessage("user", "Reply with OK only.")),
+                config = config.copy(maxTokens = config.maxTokens ?: 16, temperature = 0f),
+                paramOverrides = ChatParams(maxTokens = 16, temperature = 0f, topP = null)
+            )
+            com.kaori.learnhelper.data.ModelConnectionTestResult(
+                success = true,
+                message = "连接成功，耗时 ${System.currentTimeMillis() - started}ms",
+                latencyMs = System.currentTimeMillis() - started,
+                sample = text.take(120)
+            )
+        } catch (e: Exception) {
+            com.kaori.learnhelper.data.ModelConnectionTestResult(
+                success = false,
+                message = e.message ?: "连接失败",
+                latencyMs = System.currentTimeMillis() - started
+            )
         }
     }
 

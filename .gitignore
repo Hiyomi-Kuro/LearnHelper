@@ -12,3 +12,7 @@ local.properties
 /.claude/*
 /app/.idea/*
 
+.kotlin/
+*.lhbackup
+*.apkg.tmp
+/app/schemas/*.bak
